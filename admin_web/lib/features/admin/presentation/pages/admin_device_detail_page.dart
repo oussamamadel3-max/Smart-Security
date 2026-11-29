@@ -90,6 +90,13 @@ class AdminDeviceDetailPage extends ConsumerWidget {
                       child: Text(context.tr.occurrenceUntrusted),
                     ),
                   const SizedBox(height: 12),
+                  if (device.indicators.safety.hasDiagnosticUncertainty)
+                    AdminNotice(
+                      text: device.indicators.health == DiagnosticStatus.fault
+                          ? context.tr.healthFaultSafetyNotice
+                          : context.tr.healthUnknownSafetyNotice,
+                      danger: device.indicators.health == DiagnosticStatus.fault,
+                    ),
                   const AdminNotice(text: AdminCopy.offlineNote),
                   if (state.write.error != null)
                     AdminNotice(text: state.write.error!.message, danger: true),
@@ -188,11 +195,13 @@ class AdminDeviceDetailPage extends ConsumerWidget {
 
   String _health(BuildContext context, AdminDeviceEntity device) {
     final tr = context.tr;
-    return switch (device.indicators.health) {
+    final base = switch (device.indicators.health) {
       DiagnosticStatus.healthy => tr.healthHealthy,
       DiagnosticStatus.fault => tr.healthFault,
       DiagnosticStatus.unknown => tr.healthUnknown,
     };
+    final code = device.indicators.safety.normalizedHealthCode;
+    return code == null ? base : tr.healthWithCode(base, code);
   }
 
   AdminPillTone _tone(AdminOwnershipKind kind) {

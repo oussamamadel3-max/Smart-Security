@@ -32,15 +32,34 @@ public sealed class LiveMqttBrokerIntegrationTests : IAsyncLifetime
         var probe = await MqttBrokerTestGate.ProbeAsync();
         _brokerAvailable = probe.Available;
         _brokerDetail = probe.Detail;
-        if (!_brokerAvailable)
-            return;
+    }
 
-        _livePublisher = new LiveMqttOutboundPublisher(MqttBrokerTestGate.Host, MqttBrokerTestGate.Port);
-        await _livePublisher.ConnectAsync();
+    private async Task EnsureLiveStackAsync()
+    {
+        _livePublisher = new LiveMqttOutboundPublisher(
+            MqttBrokerTestGate.Host,
+            MqttBrokerTestGate.Port,
+            MqttBrokerTestGate.Username,
+            MqttBrokerTestGate.Password);
+        try
+        {
+            await _livePublisher.ConnectAsync();
+        }
+        catch (MqttConnectRejectedException ex) when (
+            !MqttBrokerTestGate.HasCredentials &&
+            (ex.ResultCode == MqttClientConnectResultCode.BadUserNameOrPassword ||
+             ex.ResultCode == MqttClientConnectResultCode.NotAuthorized))
+        {
+            await _livePublisher.DisposeAsync();
+            _livePublisher = null;
+            Skip.If(true,
+                $"Live MQTT broker at {MqttBrokerTestGate.Host}:{MqttBrokerTestGate.Port} requires credentials ({ex.ResultCode}). " +
+                $"Set {MqttBrokerTestGate.UserEnv} and {MqttBrokerTestGate.PasswordEnv} to run against an authenticated local broker.");
+        }
 
         _factory = new AuthApiFactory(services =>
         {
-            services.AddSingleton<IMqttOutboundPublisher>(_livePublisher);
+            services.AddSingleton<IMqttOutboundPublisher>(_livePublisher!);
         });
         await _factory.InitializeDatabaseAsync();
         _client = _factory.CreateJsonClient();
@@ -71,6 +90,7 @@ public sealed class LiveMqttBrokerIntegrationTests : IAsyncLifetime
     public async Task Outbox_Dispatch_Delivers_ExecuteCommand_To_Real_Broker_Subscriber()
     {
         Skip.IfNot(_brokerAvailable, _brokerDetail);
+        await EnsureLiveStackAsync();
         Assert.NotNull(_factory);
         Assert.NotNull(_client);
         Assert.NotNull(_livePublisher);
@@ -87,11 +107,13 @@ public sealed class LiveMqttBrokerIntegrationTests : IAsyncLifetime
             return Task.CompletedTask;
         };
 
-        var subOptions = new MqttClientOptionsBuilder()
+        var subBuilder = new MqttClientOptionsBuilder()
             .WithTcpServer(MqttBrokerTestGate.Host, MqttBrokerTestGate.Port)
             .WithClientId($"be-t10-sub-{Guid.NewGuid():N}")
-            .WithCleanSession()
-            .Build();
+            .WithCleanSession();
+        if (!string.IsNullOrEmpty(MqttBrokerTestGate.Username))
+            subBuilder.WithCredentials(MqttBrokerTestGate.Username, MqttBrokerTestGate.Password);
+        var subOptions = subBuilder.Build();
         Assert.Equal(
             MqttClientConnectResultCode.Success,
             (await subscriber.ConnectAsync(subOptions)).ResultCode);

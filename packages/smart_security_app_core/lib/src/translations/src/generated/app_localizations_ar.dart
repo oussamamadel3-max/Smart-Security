@@ -548,4 +548,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String pendingCommandBanner(String type, String status) {
     return 'طلب أمر $type: $status. الحالة المؤكدة أدناه لا تتغير بـ HTTP 202.';
   }
+
+  @override
+  String healthWithCode(String label, String code) {
+    return '$label ($code)';
+  }
+
+  @override
+  String get healthFaultSafetyNotice =>
+      'عطل مسجّل في العتاد — لا تُعامل الحماية كمؤكدة حتى فحص الجهاز وإصلاحه.';
+
+  @override
+  String get healthUnknownSafetyNotice =>
+      'تشخيص العتاد غير مؤكد — لا تُعامل الحماية كمؤكدة بصورة قاطعة.';
+
+  @override
+  String get protectionUnconfirmedShort => 'حماية غير مؤكدة';
+
+  @override
+  String get healthConfirmedHint => 'قراءة تشخيص مؤكدة من الجهاز';
+
+  @override
+  String get healthCodeLabel => 'رمز التشخيص';
 }

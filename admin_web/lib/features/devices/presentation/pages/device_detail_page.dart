@@ -179,6 +179,15 @@ class _DeviceDetailPageState extends ConsumerState<DeviceDetailPage>
                           text: tr.staleWhileOffline,
                           tone: InfoNoticeTone.warning,
                         ),
+                      if (device.indicators?.safety.hasDiagnosticUncertainty ==
+                          true)
+                        InfoNotice(
+                          text: device.indicators!.health ==
+                                  DiagnosticStatus.fault
+                              ? tr.healthFaultSafetyNotice
+                              : tr.healthUnknownSafetyNotice,
+                          tone: InfoNoticeTone.warning,
+                        ),
                       if (device.isActiveAwaitingOwnershipSync)
                         InfoNotice(
                           text: device.canControl
@@ -217,8 +226,8 @@ class _DeviceDetailPageState extends ConsumerState<DeviceDetailPage>
                           ),
                           StateMetricCard(
                             title: OwnerVisualCopy.hardwareTitle,
-                            value: _healthValue(device),
-                            hint: OwnerVisualCopy.hardwareHint,
+                            value: _healthValue(tr, device),
+                            hint: _healthHint(tr, device),
                             symbol: '⚑',
                           ),
                         ],
@@ -348,10 +357,19 @@ class _HeroHeader extends StatelessWidget {
                             context,
                             device.indicators!.connection,
                           ),
-                          const StatusPill(
-                            label: OwnerVisualCopy.confirmedState,
-                            tone: StatusPillTone.blue,
-                          ),
+                          if (device.indicators!.safety.isProtectionUnconfirmed)
+                            StatusPill(
+                              label: context.tr.protectionUnconfirmedShort,
+                              tone: device.indicators!.health ==
+                                      DiagnosticStatus.fault
+                                  ? StatusPillTone.red
+                                  : StatusPillTone.amber,
+                            )
+                          else
+                            const StatusPill(
+                              label: OwnerVisualCopy.confirmedState,
+                              tone: StatusPillTone.blue,
+                            ),
                         ],
                       ],
                     ),
@@ -435,10 +453,20 @@ String _sirenValue(OwnerDeviceEntity device) {
   };
 }
 
-String _healthValue(OwnerDeviceEntity device) {
-  return switch (device.indicators?.health) {
+String _healthValue(AppLocalizations tr, OwnerDeviceEntity device) {
+  final base = switch (device.indicators?.health) {
     DiagnosticStatus.healthy => OwnerVisualCopy.healthyShort,
     DiagnosticStatus.fault => OwnerVisualCopy.faultShort,
     _ => OwnerVisualCopy.unknownShort,
+  };
+  final code = device.indicators?.safety.normalizedHealthCode;
+  return code == null ? base : tr.healthWithCode(base, code);
+}
+
+String _healthHint(AppLocalizations tr, OwnerDeviceEntity device) {
+  return switch (device.indicators?.health) {
+    DiagnosticStatus.healthy => tr.healthConfirmedHint,
+    DiagnosticStatus.fault => tr.healthFaultSafetyNotice,
+    _ => OwnerVisualCopy.hardwareHint,
   };
 }

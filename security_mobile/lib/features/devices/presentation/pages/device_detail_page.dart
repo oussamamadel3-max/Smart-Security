@@ -78,6 +78,15 @@ class DeviceDetailPage extends ConsumerWidget {
                               text: tr.staleWhileOffline,
                               tone: InfoNoticeTone.warning,
                             ),
+                          if (device.indicators?.safety.hasDiagnosticUncertainty ==
+                              true)
+                            InfoNotice(
+                              text: device.indicators!.health ==
+                                      DiagnosticStatus.fault
+                                  ? tr.healthFaultSafetyNotice
+                                  : tr.healthUnknownSafetyNotice,
+                              tone: InfoNoticeTone.warning,
+                            ),
                           if (device.isActiveAwaitingOwnershipSync)
                             InfoNotice(
                               text: device.canControl

@@ -17,7 +17,7 @@ worktree: C:/Users/Osama/Desktop/SmartSecurity/security_backEnd
 | T-06 | SOFTWARE COMPLETE — **G1 PENDING** |
 | T-07 | SOFTWARE COMPLETE — **G1 PENDING** |
 | T-08 | **✓ مغلقة** 2026-11-22 |
-| T-10 | PARTIAL — EXTERNAL MQTT (189 Passed / 2 Failed حقيقية، بيئة وسيط) |
+| T-10 | PARTIAL — EXTERNAL MQTT (2026-11-29: صُحّح عزل `LiveMqttBrokerIntegrationTests`/`MqttBrokerTestGate` لدعم بيانات الاعتماد وتفادي تعطل `InitializeAsync`؛ نتائج الجلسة: `Application.Tests` 134/134 PASS، و`LiveMqttBrokerIntegrationTests` 1 Passed / 1 Skipped لعدم تشغيل Mosquitto محلياً) |
 | T-11 | **✓ مغلقة** 2026-11-22 (مُثبتة فعلياً على `ops/staging` المحلي) |
 | T-12 | SOFTWARE COMPLETE — **D-06 OPS PENDING** (قرار سياسة منتج + اختبار staging) |
 | T-13 | SCAFFOLD — **D-03 PENDING** |

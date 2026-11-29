@@ -181,5 +181,17 @@
       "type": { "type": "String" },
       "status": { "type": "String" }
     }
-  }
+  },
+  "healthWithCode": "{label} ({code})",
+  "@healthWithCode": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "code": { "type": "String" }
+    }
+  },
+  "healthFaultSafetyNotice": "Hardware fault reported — protection cannot be treated as confirmed until inspected and resolved.",
+  "healthUnknownSafetyNotice": "Hardware diagnostics are unconfirmed — protection cannot be treated as confirmed.",
+  "protectionUnconfirmedShort": "Protection unconfirmed",
+  "healthConfirmedHint": "Confirmed diagnostic reading from device",
+  "healthCodeLabel": "Health code"
 }

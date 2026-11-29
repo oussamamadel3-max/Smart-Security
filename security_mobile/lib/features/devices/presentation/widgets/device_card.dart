@@ -88,10 +88,33 @@ class DeviceCard extends StatelessWidget {
                     runSpacing: DesignTokens.spaceSm,
                     children: [
                       DeviceStatusLabels.arm(context, indicators.arm),
-                      DeviceStatusLabels.health(context, indicators.health),
+                      if (DeviceStatusLabels.safetyQualification(
+                        context,
+                        indicators.safety,
+                      )
+                          case final qualification?)
+                        qualification,
+                      DeviceStatusLabels.health(
+                        context,
+                        indicators.health,
+                        healthCode: indicators.healthCode,
+                      ),
                       DeviceStatusLabels.siren(context, indicators.siren),
                     ],
                   ),
+                  if (indicators.safety.hasDiagnosticUncertainty) ...[
+                    const SizedBox(height: DesignTokens.spaceSm),
+                    Text(
+                      indicators.health == DiagnosticStatus.fault
+                          ? tr.healthFaultSafetyNotice
+                          : tr.healthUnknownSafetyNotice,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: indicators.health == DiagnosticStatus.fault
+                            ? DesignTokens.dangerSoftText
+                            : DesignTokens.warningSoftText,
+                      ),
+                    ),
+                  ],
                   if (indicators.lastSeenAt != null) ...[
                     const SizedBox(height: DesignTokens.spaceMd),
                     Text(

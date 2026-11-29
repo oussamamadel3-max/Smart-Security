@@ -13,11 +13,15 @@ internal sealed class LiveMqttOutboundPublisher : IMqttOutboundPublisher, IAsync
     private readonly IMqttClient _client;
     private readonly string _host;
     private readonly int _port;
+    private readonly string? _username;
+    private readonly string? _password;
 
-    public LiveMqttOutboundPublisher(string host, int port)
+    public LiveMqttOutboundPublisher(string host, int port, string? username = null, string? password = null)
     {
         _host = host;
         _port = port;
+        _username = username;
+        _password = password;
         _client = new MqttClientFactory().CreateMqttClient();
     }
 
@@ -28,15 +32,17 @@ internal sealed class LiveMqttOutboundPublisher : IMqttOutboundPublisher, IAsync
         if (_client.IsConnected)
             return;
 
-        var options = new MqttClientOptionsBuilder()
+        var builder = new MqttClientOptionsBuilder()
             .WithTcpServer(_host, _port)
             .WithClientId($"be-t10-out-{Guid.NewGuid():N}")
-            .WithCleanSession()
-            .Build();
+            .WithCleanSession();
 
-        var result = await _client.ConnectAsync(options, ct);
+        if (!string.IsNullOrEmpty(_username))
+            builder.WithCredentials(_username, _password);
+
+        var result = await _client.ConnectAsync(builder.Build(), ct);
         if (result.ResultCode != MqttClientConnectResultCode.Success)
-            throw new InvalidOperationException($"MQTT connect failed: {result.ResultCode}");
+            throw new MqttConnectRejectedException(result.ResultCode);
     }
 
     public async Task PublishAsync(string topic, string payloadJson, CancellationToken ct = default)
@@ -63,4 +69,10 @@ internal sealed class LiveMqttOutboundPublisher : IMqttOutboundPublisher, IAsync
             await _client.DisconnectAsync();
         _client.Dispose();
     }
+}
+
+internal sealed class MqttConnectRejectedException(MqttClientConnectResultCode resultCode)
+    : InvalidOperationException($"MQTT connect failed: {resultCode}")
+{
+    public MqttClientConnectResultCode ResultCode { get; } = resultCode;
 }

@@ -1117,6 +1117,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Command request {type}: {status}. Confirmed state below does not change on HTTP 202.'**
   String pendingCommandBanner(String type, String status);
+
+  /// No description provided for @healthWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({code})'**
+  String healthWithCode(String label, String code);
+
+  /// No description provided for @healthFaultSafetyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware fault reported — protection cannot be treated as confirmed until inspected and resolved.'**
+  String get healthFaultSafetyNotice;
+
+  /// No description provided for @healthUnknownSafetyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware diagnostics are unconfirmed — protection cannot be treated as confirmed.'**
+  String get healthUnknownSafetyNotice;
+
+  /// No description provided for @protectionUnconfirmedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Protection unconfirmed'**
+  String get protectionUnconfirmedShort;
+
+  /// No description provided for @healthConfirmedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed diagnostic reading from device'**
+  String get healthConfirmedHint;
+
+  /// No description provided for @healthCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Health code'**
+  String get healthCodeLabel;
 }
 
 class _AppLocalizationsDelegate

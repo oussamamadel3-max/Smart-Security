@@ -553,4 +553,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String pendingCommandBanner(String type, String status) {
     return 'Command request $type: $status. Confirmed state below does not change on HTTP 202.';
   }
+
+  @override
+  String healthWithCode(String label, String code) {
+    return '$label ($code)';
+  }
+
+  @override
+  String get healthFaultSafetyNotice =>
+      'Hardware fault reported — protection cannot be treated as confirmed until inspected and resolved.';
+
+  @override
+  String get healthUnknownSafetyNotice =>
+      'Hardware diagnostics are unconfirmed — protection cannot be treated as confirmed.';
+
+  @override
+  String get protectionUnconfirmedShort => 'Protection unconfirmed';
+
+  @override
+  String get healthConfirmedHint => 'Confirmed diagnostic reading from device';
+
+  @override
+  String get healthCodeLabel => 'Health code';
 }

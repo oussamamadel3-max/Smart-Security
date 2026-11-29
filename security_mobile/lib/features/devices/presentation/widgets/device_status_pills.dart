@@ -75,16 +75,38 @@ abstract final class DeviceStatusLabels {
     };
   }
 
-  static StatusPill health(BuildContext context, DiagnosticStatus status) {
+  static StatusPill health(
+    BuildContext context,
+    DiagnosticStatus status, {
+    String? healthCode,
+  }) {
     final tr = context.tr;
-    return switch (status) {
-      DiagnosticStatus.healthy =>
-        StatusPill(label: tr.healthHealthy, tone: StatusPillTone.green),
-      DiagnosticStatus.fault =>
-        StatusPill(label: tr.healthFault, tone: StatusPillTone.red),
-      DiagnosticStatus.unknown =>
-        StatusPill(label: tr.healthUnknown, tone: StatusPillTone.gray),
+    final (baseLabel, tone) = switch (status) {
+      DiagnosticStatus.healthy => (tr.healthHealthy, StatusPillTone.green),
+      DiagnosticStatus.fault => (tr.healthFault, StatusPillTone.red),
+      DiagnosticStatus.unknown => (tr.healthUnknown, StatusPillTone.gray),
     };
+    final code = healthCode?.trim();
+    final label = (code != null && code.isNotEmpty)
+        ? tr.healthWithCode(baseLabel, code)
+        : baseLabel;
+    return StatusPill(label: label, tone: tone);
+  }
+
+  static StatusPill? safetyQualification(
+    BuildContext context,
+    DeviceSafetyPresentation safety,
+  ) {
+    if (!safety.isProtectionUnconfirmed) return null;
+    if (safety.arm != ArmStatus.armed && safety.arm != ArmStatus.unknown) {
+      return null;
+    }
+    return StatusPill(
+      label: context.tr.protectionUnconfirmedShort,
+      tone: safety.health == DiagnosticStatus.fault
+          ? StatusPillTone.red
+          : StatusPillTone.amber,
+    );
   }
 
   static StatusPill siren(BuildContext context, SirenStatus status) {
@@ -105,11 +127,13 @@ abstract final class DeviceStatusLabels {
     BuildContext context,
     DeviceIndicatorsEntity indicators,
   ) {
+    final qualification = safetyQualification(context, indicators.safety);
     return [
       connection(context, indicators.connection),
       arm(context, indicators.arm),
+      if (qualification != null) qualification,
       siren(context, indicators.siren),
-      health(context, indicators.health),
+      health(context, indicators.health, healthCode: indicators.healthCode),
     ];
   }
 

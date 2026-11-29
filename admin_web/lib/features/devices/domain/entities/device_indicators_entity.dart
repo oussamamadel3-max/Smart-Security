@@ -33,4 +33,11 @@ class DeviceIndicatorsEntity {
 
   /// Offline must never be equated with disarm or healthy/fault.
   bool get showsStaleWarning => connection == ConnectionStatus.offline;
+
+  DeviceSafetyPresentation get safety => DeviceSafetyPresentation(
+        connection: connection,
+        arm: arm,
+        health: health,
+        healthCode: healthCode,
+      );
 }

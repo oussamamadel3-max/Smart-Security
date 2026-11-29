@@ -29,4 +29,11 @@ class AdminDeviceIndicatorsEntity {
   final String? powerSource;
   final int? batteryPercent;
   final int heartbeatTimeoutSeconds;
+
+  DeviceSafetyPresentation get safety => DeviceSafetyPresentation(
+        connection: connection,
+        arm: arm,
+        health: health,
+        healthCode: healthCode,
+      );
 }

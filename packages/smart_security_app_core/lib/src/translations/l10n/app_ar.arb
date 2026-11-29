@@ -180,5 +180,17 @@
       "type": { "type": "String" },
       "status": { "type": "String" }
     }
-  }
+  },
+  "healthWithCode": "{label} ({code})",
+  "@healthWithCode": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "code": { "type": "String" }
+    }
+  },
+  "healthFaultSafetyNotice": "عطل مسجّل في العتاد — لا تُعامل الحماية كمؤكدة حتى فحص الجهاز وإصلاحه.",
+  "healthUnknownSafetyNotice": "تشخيص العتاد غير مؤكد — لا تُعامل الحماية كمؤكدة بصورة قاطعة.",
+  "protectionUnconfirmedShort": "حماية غير مؤكدة",
+  "healthConfirmedHint": "قراءة تشخيص مؤكدة من الجهاز",
+  "healthCodeLabel": "رمز التشخيص"
 }
