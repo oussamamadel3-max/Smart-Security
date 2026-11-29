@@ -81,19 +81,19 @@ public sealed class OwnerDeviceCommandService : IOwnerDeviceCommandService
                 return MapReplayOrConflict(existing, ownerUserId, deviceId, commandType, request.TargetAlarmEventUid);
             }
 
-            // Ownership gate first (404), then row-lock state so concurrent creators serialize.
+            // Ownership gate first (404), then lock device -> state -> ownership in canonical order.
             var ownership = await _devices.GetOpenOwnershipAsync(deviceId, ct);
             if (ownership is null || ownership.OwnerUserId != ownerUserId)
                 throw new NotFoundException("الجهاز غير موجود ضمن ملكيتك.", "DEVICE_NOT_FOUND");
 
-            var device = await _devices.GetByIdAsync(deviceId, ct)
+            var device = await _devices.GetByIdForUpdateAsync(deviceId, ct)
                 ?? throw new NotFoundException("الجهاز غير موجود ضمن ملكيتك.", "DEVICE_NOT_FOUND");
 
             var state = await _devices.GetStateForUpdateAsync(deviceId, ct)
                 ?? throw new ConflictException("حالة الجهاز غير مهيأة.", "DEVICE_STATE_MISSING");
 
-            // Re-read ownership after the lock — transfer/archive must not race a stale ACTIVE check.
-            ownership = await _devices.GetOpenOwnershipAsync(deviceId, ct);
+            // Re-lock/read ownership after device+state locks — transfer/archive must not race a stale ACTIVE check.
+            ownership = await _devices.GetOpenOwnershipForUpdateAsync(deviceId, ct);
             if (ownership is null || ownership.OwnerUserId != ownerUserId)
                 throw new NotFoundException("الجهاز غير موجود ضمن ملكيتك.", "DEVICE_NOT_FOUND");
 

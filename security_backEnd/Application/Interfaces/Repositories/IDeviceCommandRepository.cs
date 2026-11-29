@@ -61,4 +61,13 @@ public interface IDeviceCommandRepository
         DateTimeOffset utcNow,
         int batchSize,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Lists due unprocessed outbox candidates without acquiring row locks so callers can lock aggregates in canonical order first.
+    /// </summary>
+    Task<IReadOnlyList<OutboxMessage>> ListPendingPublishBatchAsync(
+        string messageType,
+        DateTimeOffset utcNow,
+        int batchSize,
+        CancellationToken ct = default);
 }

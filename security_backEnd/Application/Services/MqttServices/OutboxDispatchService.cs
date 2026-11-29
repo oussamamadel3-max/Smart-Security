@@ -5,6 +5,7 @@ using Application.Logging;
 using Application.Options;
 using Domain.Constants;
 using Domain.Entities.Commands;
+using Domain.Entities.Operations;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -42,66 +43,55 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
         _logger = logger;
     }
 
-    public async Task<int> DispatchPendingCommandsAsync(CancellationToken ct = default)
+    public Task<int> DispatchPendingCommandsAsync(CancellationToken ct = default)
+        => DispatchOutboxBatchAsync(ExecuteCommandDraft.OutboxPublishMessageType, ProcessOneAsync, ct);
+
+    public Task<int> DispatchPendingEventPersistedAsync(CancellationToken ct = default)
+        => DispatchOutboxBatchAsync(EventPersistedDraft.OutboxPublishMessageType, ProcessEventPersistedAsync, ct);
+
+    public Task<int> DispatchPendingOwnershipSyncAsync(CancellationToken ct = default)
+        => DispatchOutboxBatchAsync(OwnershipSyncDraft.OutboxPublishMessageType, ProcessOwnershipSyncAsync, ct);
+
+    private async Task<int> DispatchOutboxBatchAsync(
+        string messageType,
+        Func<OutboxMessage, MqttOutboxOptions, CancellationToken, Task<bool>> processRowAsync,
+        CancellationToken ct)
     {
         var opts = _options.CurrentValue;
         var batchSize = Math.Clamp(opts.BatchSize, 1, 100);
         var now = DateTimeOffset.UtcNow;
 
-        await using var tx = await _uow.BeginTransactionAsync(ct);
-        try
-        {
-            var batch = await _commands.ClaimPendingPublishBatchAsync(
-                ExecuteCommandDraft.OutboxPublishMessageType,
-                now,
-                batchSize,
-                ct);
+        var candidates = await _commands.ListPendingPublishBatchAsync(
+            messageType,
+            now,
+            batchSize,
+            ct);
 
-            foreach (var outbox in batch)
+        if (candidates.Count == 0)
+            return 0;
+
+        var handled = 0;
+        foreach (var candidate in candidates)
+        {
+            _uow.ClearChangeTracker();
+            await using var tx = await _uow.BeginTransactionAsync(ct);
+            try
             {
-                await ProcessOneAsync(outbox.Id, opts, ct);
+                if (await processRowAsync(candidate, opts, ct))
+                    handled++;
+
+                await _uow.SaveChangesAsync(ct);
+                await tx.CommitAsync(ct);
             }
-
-            await _uow.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
-            return batch.Count;
-        }
-        catch
-        {
-            await tx.RollbackAsync(ct);
-            throw;
-        }
-    }
-
-    public async Task<int> DispatchPendingEventPersistedAsync(CancellationToken ct = default)
-    {
-        var opts = _options.CurrentValue;
-        var batchSize = Math.Clamp(opts.BatchSize, 1, 100);
-        var now = DateTimeOffset.UtcNow;
-
-        await using var tx = await _uow.BeginTransactionAsync(ct);
-        try
-        {
-            var batch = await _commands.ClaimPendingPublishBatchAsync(
-                EventPersistedDraft.OutboxPublishMessageType,
-                now,
-                batchSize,
-                ct);
-
-            foreach (var outbox in batch)
+            catch
             {
-                await ProcessEventPersistedAsync(outbox.Id, opts, ct);
+                await tx.RollbackAsync(ct);
+                throw;
             }
+        }
 
-            await _uow.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
-            return batch.Count;
-        }
-        catch
-        {
-            await tx.RollbackAsync(ct);
-            throw;
-        }
+        _uow.ClearChangeTracker();
+        return handled;
     }
 
     public async Task<int> MarkTimedOutCommandsAsync(CancellationToken ct = default)
@@ -155,14 +145,14 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
         }
     }
 
-    private async Task ProcessEventPersistedAsync(
-        Guid outboxId,
+    private async Task<bool> ProcessEventPersistedAsync(
+        OutboxMessage candidate,
         MqttOutboxOptions opts,
         CancellationToken ct)
     {
-        var outbox = await _commands.GetOutboxForUpdateAsync(outboxId, ct);
+        var outbox = await _commands.GetOutboxForUpdateAsync(candidate.Id, ct);
         if (outbox is null || outbox.ProcessedAt is not null)
-            return;
+            return false;
 
         var now = DateTimeOffset.UtcNow;
         outbox.AttemptCount += 1;
@@ -173,7 +163,7 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
             outbox.AvailableAt = now.AddSeconds(Math.Max(1, opts.RetryDelaySeconds));
             if (outbox.AttemptCount >= Math.Max(1, opts.MaxAttempts))
                 outbox.ProcessedAt = now;
-            return;
+            return true;
         }
 
         var alarm = await _alarms.GetByIdAsync(outbox.AggregateId, ct);
@@ -185,14 +175,14 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
             outbox.AvailableAt = now.AddSeconds(Math.Max(1, opts.RetryDelaySeconds));
             if (outbox.AttemptCount >= Math.Max(1, opts.MaxAttempts))
                 outbox.ProcessedAt = now;
-            return;
+            return true;
         }
 
         if (!_publisher.IsLivePublishEnabled)
         {
             outbox.LastErrorCode = EventPersistedDraft.RejectCodes.PublishDisabled;
             outbox.AvailableAt = now.AddSeconds(Math.Max(30, opts.RetryDelaySeconds));
-            return;
+            return true;
         }
 
         try
@@ -226,6 +216,8 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
             if (outbox.AttemptCount >= Math.Max(1, opts.MaxAttempts))
                 outbox.AvailableAt = now.AddHours(1);
         }
+
+        return true;
     }
 
     private static bool TryGetEventPersistedRouting(
@@ -261,45 +253,157 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
         }
     }
 
-    private async Task ProcessOneAsync(
-        Guid outboxId,
+    private async Task<bool> ProcessOwnershipSyncAsync(
+        OutboxMessage candidate,
         MqttOutboxOptions opts,
         CancellationToken ct)
     {
-        var outbox = await _commands.GetOutboxForUpdateAsync(outboxId, ct);
-        if (outbox is null || outbox.ProcessedAt is not null)
-            return;
-
         var now = DateTimeOffset.UtcNow;
+
+        if (!string.Equals(candidate.AggregateType, OwnershipSyncDraft.OutboxAggregateType, StringComparison.Ordinal)
+            || !TryGetOwnershipSyncRouting(candidate.Payload, out var deviceId, out var ownershipVersion))
+        {
+            var invalidOutbox = await _commands.GetOutboxForUpdateAsync(candidate.Id, ct);
+            if (invalidOutbox is null || invalidOutbox.ProcessedAt is not null)
+                return false;
+
+            invalidOutbox.AttemptCount += 1;
+            invalidOutbox.LastErrorCode = ExecuteCommandDraft.RejectCodes.AggregateMissing;
+            invalidOutbox.AvailableAt = now.AddSeconds(Math.Max(1, opts.RetryDelaySeconds));
+            if (invalidOutbox.AttemptCount >= Math.Max(1, opts.MaxAttempts))
+                invalidOutbox.ProcessedAt = now;
+            return true;
+        }
+
+        // Canonical lock order: devices -> outbox_messages (matches TransferAsync/LinkInitialAsync/UnlinkAsync).
+        var device = await _devices.GetByIdForUpdateAsync(deviceId, ct);
+        var outbox = await _commands.GetOutboxForUpdateAsync(candidate.Id, ct);
+        if (outbox is null || outbox.ProcessedAt is not null)
+            return false;
+
         outbox.AttemptCount += 1;
 
-        // Peek device id without command lock so we can take state → ownership → command
-        // in the same order as transfer/unlink (avoids deadlock and TOCTOU on ownership).
-        var peeked = await _commands.GetByIdAsync(outbox.AggregateId, ct);
-        if (peeked is null)
+        if (device is null)
         {
             outbox.LastErrorCode = ExecuteCommandDraft.RejectCodes.AggregateMissing;
             outbox.AvailableAt = now.AddSeconds(Math.Max(1, opts.RetryDelaySeconds));
             if (outbox.AttemptCount >= Math.Max(1, opts.MaxAttempts))
-                outbox.ProcessedAt = now; // park — do not publish a missing aggregate forever
-            return;
+                outbox.ProcessedAt = now;
+            return true;
+        }
+
+        if (ownershipVersion < device.CurrentOwnershipVersion)
+        {
+            // Superseded by a newer link/transfer/unlink; do not publish stale ownership state.
+            outbox.ProcessedAt = now;
+            outbox.LastErrorCode = ExecuteCommandDraft.RejectCodes.OwnershipTransferred;
+            return true;
+        }
+
+        if (!_publisher.IsLivePublishEnabled)
+        {
+            outbox.LastErrorCode = ExecuteCommandDraft.RejectCodes.PublishDisabled;
+            outbox.AvailableAt = now.AddSeconds(Math.Max(30, opts.RetryDelaySeconds));
+            return true;
+        }
+
+        try
+        {
+            var topic = ExecuteCommandDraft.Topics.Commands(deviceId);
+            await _publisher.PublishAsync(topic, outbox.Payload, ct);
+            outbox.ProcessedAt = now;
+            outbox.LastErrorCode = null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to publish OWNERSHIP_SYNC outbox {OutboxId} for device {DeviceId}", outbox.Id, deviceId);
+            outbox.LastErrorCode = ExecuteCommandDraft.RejectCodes.PublishFailed;
+            outbox.AvailableAt = now.AddSeconds(Math.Max(1, opts.RetryDelaySeconds));
+            if (outbox.AttemptCount >= Math.Max(1, opts.MaxAttempts))
+                outbox.AvailableAt = now.AddHours(1);
+        }
+
+        return true;
+    }
+
+    private static bool TryGetOwnershipSyncRouting(
+        string payloadJson,
+        out Guid deviceId,
+        out long ownershipVersion)
+    {
+        deviceId = Guid.Empty;
+        ownershipVersion = -1;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(payloadJson);
+            var root = doc.RootElement;
+            if (!root.TryGetProperty("deviceId", out var deviceEl)
+                || !root.TryGetProperty("ownershipVersion", out var versionEl))
+            {
+                return false;
+            }
+
+            var hasDevice = deviceEl.ValueKind == System.Text.Json.JsonValueKind.String
+                ? Guid.TryParse(deviceEl.GetString(), out deviceId)
+                : deviceEl.TryGetGuid(out deviceId);
+
+            return hasDevice && versionEl.TryGetInt64(out ownershipVersion) && ownershipVersion >= 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private async Task<bool> ProcessOneAsync(
+        OutboxMessage candidate,
+        MqttOutboxOptions opts,
+        CancellationToken ct)
+    {
+        var now = DateTimeOffset.UtcNow;
+
+        // Peek device id without locking outbox first so we acquire
+        // devices -> device_states -> device_ownerships -> device_commands -> outbox_messages
+        // in the same canonical order as transfer/unlink/command-create (eliminates 40P01 deadlocks).
+        var peeked = await _commands.GetByIdAsync(candidate.AggregateId, ct);
+        _uow.ClearChangeTracker();
+
+        if (peeked is null)
+        {
+            var missingOutbox = await _commands.GetOutboxForUpdateAsync(candidate.Id, ct);
+            if (missingOutbox is null || missingOutbox.ProcessedAt is not null)
+                return false;
+
+            missingOutbox.AttemptCount += 1;
+            missingOutbox.LastErrorCode = ExecuteCommandDraft.RejectCodes.AggregateMissing;
+            missingOutbox.AvailableAt = now.AddSeconds(Math.Max(1, opts.RetryDelaySeconds));
+            if (missingOutbox.AttemptCount >= Math.Max(1, opts.MaxAttempts))
+                missingOutbox.ProcessedAt = now; // park — do not publish a missing aggregate forever
+            return true;
         }
 
         var deviceId = peeked.DeviceId;
+        _ = await _devices.GetByIdForUpdateAsync(deviceId, ct);
         var state = await _devices.GetStateForUpdateAsync(deviceId, ct);
         var openOwnership = await _devices.GetOpenOwnershipForUpdateAsync(deviceId, ct);
-        var command = await _commands.GetByIdForUpdateAsync(outbox.AggregateId, ct);
+        var command = await _commands.GetByIdForUpdateAsync(candidate.AggregateId, ct);
+        var outbox = await _commands.GetOutboxForUpdateAsync(candidate.Id, ct);
+        if (outbox is null || outbox.ProcessedAt is not null)
+            return false;
+
+        outbox.AttemptCount += 1;
+
         if (command is null)
         {
             outbox.LastErrorCode = ExecuteCommandDraft.RejectCodes.AggregateMissing;
             outbox.AvailableAt = now.AddSeconds(Math.Max(1, opts.RetryDelaySeconds));
             if (outbox.AttemptCount >= Math.Max(1, opts.MaxAttempts))
                 outbox.ProcessedAt = now;
-            return;
+            return true;
         }
 
         using var _logScope = ObservabilityLogScopes.BeginOutboxCommand(
-            _logger, deviceId, command.IdempotencyKey, command.Id, outboxId);
+            _logger, deviceId, command.IdempotencyKey, command.Id, outbox.Id);
 
         if (command.Status is DbStatusCodes.CommandStatus.Cancelled
             or DbStatusCodes.CommandStatus.Executed
@@ -308,18 +412,18 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
             // Terminal without needing publish (or already closed); mark outbox done.
             outbox.ProcessedAt = now;
             outbox.LastErrorCode = null;
-            return;
+            return true;
         }
 
         if (now >= command.ExpiresAt)
         {
             outbox.LastErrorCode = ExecuteCommandDraft.RejectCodes.CommandExpired;
             outbox.ProcessedAt = now;
-            return;
+            return true;
         }
 
         // Refuse publish for a prior ownership period after transfer/unlink.
-        // Held under state+ownership+command FOR UPDATE until this transaction commits,
+        // Held under device+state+ownership+command FOR UPDATE until this transaction commits,
         // so transfer cannot Commit an ownership change underneath an in-flight publish decision.
         if (openOwnership is null
             || openOwnership.Id != command.OwnershipId
@@ -329,7 +433,7 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
             CancelCommandForEndedOwnership(command, now);
             outbox.LastErrorCode = ExecuteCommandDraft.RejectCodes.OwnershipTransferred;
             outbox.ProcessedAt = now;
-            return;
+            return true;
         }
 
         if (state is null || state.ConfirmedOwnershipVersion < command.OwnershipVersion)
@@ -337,7 +441,7 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
             // Hold publish until ownership is device-confirmed (transfer / initial sync).
             outbox.LastErrorCode = ExecuteCommandDraft.RejectCodes.OwnershipVersionStale;
             outbox.AvailableAt = now.AddSeconds(Math.Max(1, opts.RetryDelaySeconds));
-            return;
+            return true;
         }
 
         if (!_publisher.IsLivePublishEnabled)
@@ -353,13 +457,13 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
                     command.Id);
             }
 
-            return;
+            return true;
         }
 
         try
         {
             var topic = ExecuteCommandDraft.Topics.Commands(command.DeviceId);
-            // Publish while still holding state/ownership/command locks inside the ambient TX.
+            // Publish while still holding device/state/ownership/command locks inside the ambient TX.
             await _publisher.PublishAsync(topic, outbox.Payload, ct);
 
             // Ownership cannot have been ended underneath us: transfer waits on the same locks.
@@ -393,6 +497,8 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
                 outbox.AvailableAt = now.AddHours(1);
             }
         }
+
+        return true;
     }
 
     private void CancelCommandForEndedOwnership(

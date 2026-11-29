@@ -192,5 +192,22 @@ public sealed class DeviceCommandRepository : IDeviceCommandRepository
             .ThenBy(m => m.CreatedAt)
             .ToListAsync(ct);
     }
+
+    public async Task<IReadOnlyList<OutboxMessage>> ListPendingPublishBatchAsync(
+        string messageType,
+        DateTimeOffset utcNow,
+        int batchSize,
+        CancellationToken ct = default)
+    {
+        return await _db.OutboxMessages
+            .AsNoTracking()
+            .Where(m => m.MessageType == messageType
+                && m.ProcessedAt == null
+                && m.AvailableAt <= utcNow)
+            .OrderBy(m => m.AvailableAt)
+            .ThenBy(m => m.CreatedAt)
+            .Take(batchSize)
+            .ToListAsync(ct);
+    }
 }
 

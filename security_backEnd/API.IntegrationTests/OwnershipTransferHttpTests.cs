@@ -601,6 +601,48 @@ public sealed class OwnershipTransferHttpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Transfer_Outbox_Dispatches_Latest_OwnershipSync_And_Skips_Stale_Version()
+    {
+        using var adminClient = await CreateAuthorizedClientAsync(AuthApiFactory.AdminUserName);
+        var deviceId = await RegisterActivateAndOnlineAsync(adminClient, "hw-sync-outbox-01", "مزامنة ملكية");
+        var newOwnerId = await CreateExtraOwnerAsync("auth_owner_sync_outbox");
+
+        var transfer = await adminClient.PostAsJsonAsync($"/api/admin/devices/{deviceId}/transfer", new
+        {
+            newOwnerUserId = newOwnerId
+        });
+        Assert.Equal(HttpStatusCode.OK, transfer.StatusCode);
+
+        var initialCount = _publisher.Messages.Count;
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var dispatch = scope.ServiceProvider.GetRequiredService<IOutboxDispatchService>();
+            var claimed = await dispatch.DispatchPendingOwnershipSyncAsync();
+            Assert.True(claimed >= 2);
+        }
+
+        var expectedTopic = ExecuteCommandDraft.Topics.Commands(deviceId);
+        var published = _publisher.Messages
+            .Skip(initialCount)
+            .Where(p => p.Topic == expectedTopic)
+            .Select(p => JsonDocument.Parse(p.PayloadJson))
+            .ToList();
+
+        var latestSync = Assert.Single(published, d =>
+            d.RootElement.GetProperty("messageType").GetString() == OwnershipSyncDraft.MqttMessageType);
+        Assert.Equal(2L, latestSync.RootElement.GetProperty("ownershipVersion").GetInt64());
+        Assert.True(latestSync.RootElement.GetProperty("isLinked").GetBoolean());
+        foreach (var d in published) d.Dispose();
+
+        await using var verify = _factory.Services.CreateAsyncScope();
+        var db = verify.ServiceProvider.GetRequiredService<AppDbContext>();
+        var rows = await db.OutboxMessages
+            .Where(m => m.MessageType == OwnershipSyncDraft.OutboxPublishMessageType)
+            .ToListAsync();
+        Assert.All(rows, r => Assert.NotNull(r.ProcessedAt));
+    }
+
+    [Fact]
     public async Task New_Owner_Alarm_Does_Not_Leak_To_Prior_Owner_Notifications()
     {
         using var adminClient = await CreateAuthorizedClientAsync(AuthApiFactory.AdminUserName);

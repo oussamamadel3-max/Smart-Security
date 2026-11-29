@@ -18,6 +18,11 @@ public interface IOutboxDispatchService
     Task<int> DispatchPendingEventPersistedAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// Claims and attempts to publish pending <c>PUBLISH_OWNERSHIP_SYNC</c> rows to the device command channel.
+    /// </summary>
+    Task<int> DispatchPendingOwnershipSyncAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// Marks PENDING commands whose ACK wait elapsed as TIMED_OUT (unknown execution outcome).
     /// </summary>
     Task<int> MarkTimedOutCommandsAsync(CancellationToken ct = default);

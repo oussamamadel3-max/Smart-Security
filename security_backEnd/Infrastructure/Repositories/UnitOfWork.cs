@@ -1,4 +1,4 @@
-﻿using Application.Interfaces;
+using Application.Interfaces;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -21,4 +21,7 @@ public sealed class UnitOfWork : IUnitOfWork
 
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
         => _db.Database.BeginTransactionAsync(cancellationToken);
+
+    public void ClearChangeTracker()
+        => _db.ChangeTracker.Clear();
 }

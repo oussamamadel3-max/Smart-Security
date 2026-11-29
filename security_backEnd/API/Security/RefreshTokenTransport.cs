@@ -94,7 +94,7 @@ public static class RefreshTokenTransport
             HttpOnly = false,
             Secure = true,
             SameSite = SameSiteMode.Lax,
-            Path = options.Cookie.Path,
+            Path = "/",
             IsEssential = true,
             MaxAge = TimeSpan.FromDays(options.RefreshTokenDays)
         });
@@ -103,7 +103,7 @@ public static class RefreshTokenTransport
     public static void ClearAuthCookies(HttpResponse response, AuthOptions options)
     {
         response.Cookies.Delete(options.Cookie.Name, new CookieOptions { Path = options.Cookie.Path, Secure = true });
-        response.Cookies.Delete(options.CsrfCookieName, new CookieOptions { Path = options.Cookie.Path, Secure = true });
+        response.Cookies.Delete(options.CsrfCookieName, new CookieOptions { Path = "/", Secure = true });
     }
 
     private static SameSiteMode ParseSameSite(string value)

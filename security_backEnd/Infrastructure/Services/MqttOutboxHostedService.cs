@@ -59,6 +59,7 @@ public sealed class MqttOutboxHostedService : BackgroundService
                 await dispatch.MarkTimedOutCommandsAsync(stoppingToken);
                 await dispatch.DispatchPendingCommandsAsync(stoppingToken);
                 await dispatch.DispatchPendingEventPersistedAsync(stoppingToken);
+                await dispatch.DispatchPendingOwnershipSyncAsync(stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

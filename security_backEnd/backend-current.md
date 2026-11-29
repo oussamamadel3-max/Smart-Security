@@ -17,7 +17,7 @@ worktree: C:/Users/Osama/Desktop/SmartSecurity/security_backEnd
 | T-06 | SOFTWARE COMPLETE — **G1 PENDING** |
 | T-07 | SOFTWARE COMPLETE — **G1 PENDING** |
 | T-08 | **✓ مغلقة** 2026-11-22 |
-| T-10 | PARTIAL — EXTERNAL MQTT (2026-11-29: صُحّح عزل `LiveMqttBrokerIntegrationTests`/`MqttBrokerTestGate` لدعم بيانات الاعتماد وتفادي تعطل `InitializeAsync`؛ نتائج الجلسة: `Application.Tests` 134/134 PASS، و`LiveMqttBrokerIntegrationTests` 1 Passed / 1 Skipped لعدم تشغيل Mosquitto محلياً) |
+| T-10 | PARTIAL — EXTERNAL MQTT (2026-11-29: تم التحقق الكامل من `API.IntegrationTests` ضد `ops` Postgres + Mosquitto الحيَّين بنتيجة **192 Passed / 0 Failed / 0 Skipped**، و`Application.Tests` 136/136 PASS، بالإضافة إلى اجتياز تمرين محاكاة `esp32_sim.py` الكامل `1a..6c` شاملاً `OWNERSHIP_SYNC`؛ الإغلاق الرسمي بانتظار اعتماد G1 وموافقة المالك) |
 | T-11 | **✓ مغلقة** 2026-11-22 (مُثبتة فعلياً على `ops/staging` المحلي) |
 | T-12 | SOFTWARE COMPLETE — **D-06 OPS PENDING** (قرار سياسة منتج + اختبار staging) |
 | T-13 | SCAFFOLD — **D-03 PENDING** |

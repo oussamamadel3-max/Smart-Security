@@ -363,6 +363,8 @@ public sealed class AuthHttpTests : IAsyncLifetime
 
         var csrfLine = cookieList.First(c => c.StartsWith("esp32_csrf=", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain("httponly", csrfLine, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("path=/", csrfLine, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("path=/api/auth", csrfLine, StringComparison.OrdinalIgnoreCase);
 
         var data = await AuthApiFactory.ReadDataAsync(res);
         Assert.True(data.TryGetProperty("refreshToken", out var rt) && rt.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined
