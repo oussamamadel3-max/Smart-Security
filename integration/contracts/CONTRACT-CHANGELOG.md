@@ -14,6 +14,7 @@ Required by `integration-development-tasks.md` → `INT-T-04` → "سجل تغي
 | 2026-11-21/22 (INT-T-03) | HTTP v1 draft: documented-as-implemented auth endpoints (login/refresh/logout/logout-all/me, Web cookie+CSRF vs. Mobile body refresh), `proposed`-tagged draft for devices/commands/events/faults/history/push-tokens/admin-alert, error-code table, pagination/sort/ownership rules | `integration/contracts/HTTP-V1-DRAFT.md`, `integration/contracts/HTTP-ENDPOINT-INVENTORY.md`, `docs/contracts/http/openapi.json` + `openapi.proposed.json` | New contract surface (HTTP), independent of the MQTT schema version |
 | 2026-11-16/17 (G1 contract decisions, 8 items) | `alarmPhase` (`ACTIVE`/`ENDED`) added to `ALARM_EVENT`/`EVENT_PERSISTED` (absence = `ACTIVE`); `SETTINGS_SYNC`/OTA deferred out of v1 with no schema; `confirmedOwnershipVersion` and `clockTrusted` kept **optional** on `COMMAND_ACK` (backward compatible — absence is not evidence, never copied from `ownershipVersion`); device-side rule to refuse a remote command when `expiresAt` cannot be verified; D-03 timing values stay provisional (30s/60m/10s/~1h) with capacity/TTL still `OPEN`; `stateSequence` monotonicity principle (no frozen NVS mechanism yet); production MQTT stays disabled | `docs/gates/G1-contract-decisions.md` | Additive to the T-01 draft; **no firmware or Flutter client exists yet that sends the new optional fields** — compatibility with an absent/old sender is the tested path, not with a real device |
 | 2026-11-22 (this session) | `NFR-008` acceptance-matrix row added (verification remains `BLOCKED — AWAITING D-03 PRODUCTION VALUES`); no schema change | `integration/integration-acceptance-matrix.md` | Documentation only — no wire-format change |
+| 2026-11-29 (PROP-HTTP-03) | Completed OpenAPI `ApiResponse*` + DTO response schemas for all 37 implemented operations and added `RefreshCookie`/`CsrfToken` `securitySchemes` + per-operation `security` | `docs/contracts/http/openapi.json`, `integration/contracts/HTTP-V1-DRAFT.md` | Documentation/schema completion matching existing Backend DTOs — no breaking wire change |
 
 ## Frozen vs. still-open fields (for `INT-T-04` "قائمة حقول مجمَّدة")
 
@@ -33,8 +34,7 @@ is cut):
 - `SETTINGS_SYNC` — no schema exists; deferred pending a separate approval.
 - Numeric capacity / command TTL values (`D-03`, `NFR-008`) — provisional dev values only.
 - `stateSequence` persistence mechanism on ESP32 (`D-05`) — principle agreed, no design frozen.
-- OpenAPI response schemas for DTOs not yet fully specified (`PROP-HTTP-03`, tracked in
-  `HTTP-V1-DRAFT.md`).
+- Note: `PROP-HTTP-03` OpenAPI response DTO schemas and `security` declarations were completed on 2026-11-29 (`openapi.json`), while `G1` gate acceptance (`INT-T-04`) remains `BLOCKED`.
 
 ## How to extend this log
 

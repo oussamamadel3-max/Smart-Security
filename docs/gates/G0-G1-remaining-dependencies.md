@@ -48,7 +48,7 @@
 | DEP-G0-01 | إغلاق بوابة G0 / ESP-T-01 | موافقة `APPROVE TASK CLOSURE` غير صادرة؛ قياسات معلّقة | ESP-T-01 · G0 | سد الاعتماديات العتادية المطلوبة + موافقة مالك بالصيغة المعتمدة | بطاقات T-01 `[x]` بعد الموافقة فقط | `NOT CLOSED` |
 | DEP-G1-01 | اجتياز G1 (G1-01…G1-10) | أدلة إلزامية ناقصة؛ قرارات العقد ≠ اجتياز البوابة | INT-T-04 · G1 | شهادة/عتاد حرج حسب البنود + محضر ثلاثي | `G1 READY FOR APPROVAL` ثم اعتماد صريح | `BLOCKED` |
 | DEP-G2-01 | قبول نهائي AC-T-01…AC-T-25 | يعتمد على G1 وميداني | INT-T-05 · G2 | G1 معتمد + بيئات staging/ميداني | مصفوفة القبول كاملة | `NOT CLOSED` |
-| DEP-BE-MUTED | كتابة `MutedAt` في مسار الكتم | فجوة تنفيذ موثّقة؛ ليست نقص عقد `alarmPhase` | BE-T-05 / `SS-P4-040` | ضمن إغلاق BE-T-05 لاحقاً | اختبار يثبت تعبئة `muted_at` عند MUTE دون إنهاء الحادثة | `DOCUMENTED GAP — NOT IN THIS PHASE` |
+| DEP-BE-MUTED | كتابة `MutedAt` في مسار الكتم | منفَّذة برمجياً 2026-11-22 (`DeviceInboundTelemetryService.TryRecordMuteAcknowledgementAsync`) + اختبار `Mute_Command_Ack_Sets_MutedAt_Without_Ending_Alarm` PASS؛ الإثبات على Mosquitto الحي يكتمل مع G1/Docker | BE-T-05 / `SS-P4-040` | تشغيل وسيط حي واعتماد G1 | إثبات عبر وسيط حي بجانب اختبار التكامل القائم | `SOFTWARE COMPLETE — LIVE BROKER VERIFICATION PENDING` |
 
 ---
 

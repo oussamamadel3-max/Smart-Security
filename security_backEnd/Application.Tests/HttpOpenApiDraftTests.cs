@@ -111,6 +111,51 @@ public sealed class HttpOpenApiDraftTests
                 .TryGetProperty("/api/owner/devices/{deviceId}/commands", out _));
     }
 
+    [Fact]
+    public void OpenApi_All_Implemented_Operations_Declare_Security_And_Response_Schema()
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(OpenApiPath()));
+        var root = doc.RootElement;
+        var schemas = root.GetProperty("components").GetProperty("schemas");
+        var securitySchemes = root.GetProperty("components").GetProperty("securitySchemes");
+
+        Assert.True(securitySchemes.TryGetProperty("Bearer", out _));
+        Assert.True(securitySchemes.TryGetProperty("RefreshCookie", out _));
+        Assert.True(securitySchemes.TryGetProperty("CsrfToken", out _));
+
+        var operationCount = 0;
+        foreach (var path in root.GetProperty("paths").EnumerateObject())
+        {
+            foreach (var method in path.Value.EnumerateObject())
+            {
+                operationCount++;
+                var op = method.Value;
+                Assert.True(op.TryGetProperty("security", out _), $"{method.Name} {path.Name} missing security");
+
+                var hasTyped2xx = false;
+                foreach (var resp in op.GetProperty("responses").EnumerateObject())
+                {
+                    if (!resp.Name.StartsWith('2'))
+                        continue;
+
+                    if (resp.Value.TryGetProperty("content", out var content)
+                        && content.TryGetProperty("application/json", out var appJson)
+                        && appJson.TryGetProperty("schema", out var schema)
+                        && schema.TryGetProperty("$ref", out var refProp))
+                    {
+                        var refName = refProp.GetString()!.Replace("#/components/schemas/", "", StringComparison.Ordinal);
+                        Assert.True(schemas.TryGetProperty(refName, out _), $"Unresolved $ref {refName}");
+                        hasTyped2xx = true;
+                    }
+                }
+
+                Assert.True(hasTyped2xx, $"{method.Name} {path.Name} missing typed 2xx response schema");
+            }
+        }
+
+        Assert.Equal(37, operationCount);
+    }
+
     private static string OpenApiPath() =>
         Path.Combine(ContractsHttpDirectory(), "openapi.json");
 

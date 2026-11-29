@@ -64,7 +64,7 @@
 |------|--------|----------------------|
 | `PROP-HTTP-01` | ترقيم/فرز موحّد لقوائم المالك (أجهزة/أوامر/أحداث) بنفس نموذج `PagedResultDto` الإداري | القوائم الحالية مصفوفات كاملة |
 | `PROP-HTTP-02` | مسار مالك مخصّص لتفاصيل `DEVICE_FAULT` منفصل عن تضمين الجهاز | العطل يظهر جزئياً في تفاصيل الجهاز؛ الاستهلاك في Flutter جزئي |
-| `PROP-HTTP-03` | حقول استجابة OpenAPI كاملة لكل DTO + `security` لكل عملية | تحسين توثيق؛ السلوك موجود في الكود |
+| `PROP-HTTP-03` | حقول استجابة OpenAPI كاملة لكل DTO + `security` لكل عملية | **مكتمل توثيقياً 2026-11-29** — جميع الـ 37 عملية تحمل مخطط `ApiResponse*` و`security` (بما فيها `RefreshCookie` + `CsrfToken`) في `openapi.json` |
 | `PROP-HTTP-04` | أي مسار `SETTINGS_SYNC` / OTA عبر HTTPS | خارج v1 (G1-CD-3) |
 
 ملف إضافي: [`docs/contracts/http/openapi.proposed.json`](../../docs/contracts/http/openapi.proposed.json) — هيكل رمزي فقط، **لا** يُستهلك كعقد منفّذ.

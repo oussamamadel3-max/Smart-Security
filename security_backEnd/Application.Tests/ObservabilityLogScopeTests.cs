@@ -38,6 +38,28 @@ public sealed class ObservabilityLogScopeTests
             Assert.DoesNotContain(token, serialized, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void Device_Message_Scope_Uses_DeviceId_And_MessageId_Without_Secrets()
+    {
+        var sink = new ScopeCapturingLogger();
+        var logger = new LoggerFactory(new[] { sink }).CreateLogger("test");
+        var deviceId = Guid.NewGuid();
+        var messageId = Guid.NewGuid();
+
+        using (ObservabilityLogScopes.BeginDeviceMessage(logger, deviceId, messageId))
+        {
+            logger.LogInformation("device message processed");
+        }
+
+        Assert.NotNull(sink.LastScope);
+        Assert.Equal(deviceId, sink.LastScope!["deviceId"]);
+        Assert.Equal(messageId, sink.LastScope["messageId"]);
+
+        var serialized = string.Join('|', sink.LastScope.Select(kv => $"{kv.Key}={kv.Value}"));
+        foreach (var token in SecretTokens)
+            Assert.DoesNotContain(token, serialized, StringComparison.OrdinalIgnoreCase);
+    }
+
     private sealed class ScopeCapturingLogger : ILoggerProvider
     {
         public IDictionary<string, object>? LastScope { get; private set; }

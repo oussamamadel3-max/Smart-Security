@@ -3,12 +3,14 @@ using Application.Dtos.MqttDtos;
 using Application.Interfaces;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Logging;
 using Domain.Constants;
 using Domain.Entities.Events;
 using Domain.Entities.Notifications;
 using Domain.Entities.Operations;
 using Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Application.Services.MqttServices;
 
@@ -28,17 +30,20 @@ public sealed class AlarmEventIngestService : IAlarmEventIngestService
     private readonly IAlarmEventRepository _alarms;
     private readonly IUnitOfWork _uow;
     private readonly IAuditLogService _audit;
+    private readonly ILogger<AlarmEventIngestService> _logger;
 
     public AlarmEventIngestService(
         IDeviceRepository devices,
         IAlarmEventRepository alarms,
         IUnitOfWork uow,
-        IAuditLogService audit)
+        IAuditLogService audit,
+        ILogger<AlarmEventIngestService> logger)
     {
         _devices = devices;
         _alarms = alarms;
         _uow = uow;
         _audit = audit;
+        _logger = logger;
     }
 
     public async Task<AlarmEventIngestResultDto> IngestAsync(
@@ -84,6 +89,7 @@ public sealed class AlarmEventIngestService : IAlarmEventIngestService
         }
 
         await using var tx = await _uow.BeginTransactionAsync(ct);
+        using var _logScope = ObservabilityLogScopes.BeginDeviceMessage(_logger, parsed.DeviceId, parsed.MessageId);
         try
         {
             var device = await _devices.GetByIdAsync(parsed.DeviceId, ct);
@@ -612,6 +618,7 @@ public sealed class AlarmEventIngestService : IAlarmEventIngestService
         CancellationToken ct)
     {
         await using var tx = await _uow.BeginTransactionAsync(ct);
+        using var _logScope = ObservabilityLogScopes.BeginDeviceMessage(_logger, parsed.DeviceId, parsed.MessageId);
         try
         {
             _ = await _devices.GetStateForUpdateAsync(parsed.DeviceId, ct);
@@ -647,6 +654,7 @@ public sealed class AlarmEventIngestService : IAlarmEventIngestService
         CancellationToken ct)
     {
         await using var tx = await _uow.BeginTransactionAsync(ct);
+        using var _logScope = ObservabilityLogScopes.BeginDeviceMessage(_logger, parsed.DeviceId, parsed.MessageId);
         try
         {
             var existing = await _alarms.FindLossReportAsync(parsed.DeviceId, parsed.ReportUid!.Value, ct);
@@ -677,6 +685,7 @@ public sealed class AlarmEventIngestService : IAlarmEventIngestService
         CancellationToken ct)
     {
         await using var tx = await _uow.BeginTransactionAsync(ct);
+        using var _logScope = ObservabilityLogScopes.BeginDeviceMessage(_logger, parsed.DeviceId, parsed.MessageId);
         try
         {
             var existing = await _alarms.FindFaultAsync(parsed.DeviceId, parsed.FaultUid!.Value, ct);
@@ -715,16 +724,17 @@ public sealed class AlarmEventIngestService : IAlarmEventIngestService
 
         var messageType = RequireString(root, "messageType");
         var deviceId = RequireGuid(root, "deviceId");
-        _ = RequireGuid(root, "messageId");
+        var messageId = RequireGuid(root, "messageId");
         _ = RequireString(root, "bootId");
 
-        return messageType switch
+        var parsed = messageType switch
         {
             AlarmEventDraft.MessageTypes.AlarmEvent => ParseAlarmEvent(root, deviceId, messageType),
             AlarmEventDraft.MessageTypes.EventLossReport => ParseEventLoss(root, deviceId, messageType),
             AlarmEventDraft.MessageTypes.DeviceFault => ParseDeviceFault(root, deviceId, messageType),
             _ => throw new BadRequestException("نوع الرسالة غير مدعوم في مسار الأحداث.", "UNSUPPORTED_MESSAGE_TYPE")
         };
+        return parsed with { MessageId = messageId };
     }
 
     private static ParsedEventMessage ParseAlarmEvent(JsonElement root, Guid deviceId, string messageType)
@@ -944,9 +954,10 @@ public sealed class AlarmEventIngestService : IAlarmEventIngestService
         return el.GetRawText();
     }
 
-    private sealed class ParsedEventMessage
+    private sealed record ParsedEventMessage
     {
         public Guid DeviceId { get; init; }
+        public Guid MessageId { get; init; }
         public string MessageType { get; init; } = string.Empty;
         public Guid? EventUid { get; init; }
         public Guid? ReportUid { get; init; }

@@ -124,9 +124,7 @@
 
 ما **صُحّح في INT-T-03** ولم يعد فجوة حالية: رموز **201** لأربعة مسارات إنشاء؛ توثيق **202** + مخطط `OwnerDeviceCommandResponseDto` / غلاف الأمر؛ `ApiErrorResponse`؛ `AuthTokensResponseDto` / `MeResponseDto`؛ `security: []` على login/refresh/health.
 
-ما **يتبقى** (موثّق · لا يمنع إغلاق INT-T-03 · لا يعني اكتمال كل مخططات OpenAPI):
+ما **يتبقى / حُدّث لاحقاً**:
 
-1. معظم المسارات ما زالت بلا `content` كامل لاستجابة النجاح (رمز `RESP△`) — PROP-HTTP-03.
-2. Cookie refresh + CSRF موثّقان نصياً في المسودة/`error-codes` وليسا `securitySchemes` منفصلين في OpenAPI.
-3. مخططات استجابة الأجهزة/الأحداث/الإدارة غير مكتملة في `components.schemas` بخلاف مسار قبول الأمر الحرج.
-4. بنود `proposed` فقط في `openapi.proposed.json` (لا تُخلط مع المنفَّذ).
+1. **PROP-HTTP-03 (مكتمل 2026-11-29):** أُضيفت جميع مخططات الاستجابة (`ApiResponse*` + DTOs) ووسوم `security` (بما فيها `RefreshCookie` و`CsrfToken`) للـ 37 عملية في `docs/contracts/http/openapi.json` مع اختبار آلي `OpenApi_All_Implemented_Operations_Declare_Security_And_Response_Schema`.
+2. بنود `proposed` فقط في `openapi.proposed.json` (`PROP-HTTP-01`, `PROP-HTTP-02`) لا تُخلط مع المنفَّذ.

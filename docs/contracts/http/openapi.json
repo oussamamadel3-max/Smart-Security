@@ -32,10 +32,42 @@
         },
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminAlert"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "get": {
         "tags": [
@@ -77,10 +109,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminAlertPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/alerts/{id}": {
@@ -101,10 +165,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminAlert"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/device-faults": {
@@ -147,10 +243,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseDeviceFaultPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/audit-logs": {
@@ -260,10 +388,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAuditLogPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/auth/login": {
@@ -292,7 +452,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAuthTokens"
+                }
+              }
+            }
           }
         },
         "x-implementation-status": "implemented",
@@ -325,11 +492,44 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAuthTokens"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
         "x-implementation-status": "implemented",
-        "security": []
+        "security": [
+          {},
+          {
+            "RefreshCookie": [],
+            "CsrfToken": []
+          }
+        ]
       }
     },
     "/api/auth/logout": {
@@ -358,10 +558,42 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEmpty"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/auth/logout-all": {
@@ -371,10 +603,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEmpty"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/auth/me": {
@@ -384,10 +648,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/devices": {
@@ -397,10 +693,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminDeviceOverviewList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -427,10 +755,42 @@
         },
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRegisteredDevice"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/devices/{deviceId}": {
@@ -451,10 +811,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminDeviceOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/devices/{deviceId}/link": {
@@ -494,10 +886,42 @@
         },
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseLinkedDevice"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/devices/{deviceId}/transfer": {
@@ -537,10 +961,42 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTransferredDevice"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/devices/{deviceId}/unlink": {
@@ -561,10 +1017,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnlinkedDevice"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/devices/{deviceId}/archive": {
@@ -585,10 +1073,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseArchivedDevice"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/health": {
@@ -598,7 +1118,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEmpty"
+                }
+              }
+            }
           }
         },
         "x-implementation-status": "implemented",
@@ -623,10 +1150,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOwnerAlarmEventList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/owner/devices/{deviceId}/alarm-events/{alarmEventId}": {
@@ -656,10 +1215,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOwnerAlarmEvent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/owner/devices/{deviceId}/commands": {
@@ -680,10 +1271,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOwnerDeviceCommandList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -745,7 +1368,12 @@
         },
         "x-implementation-status": "implemented",
         "summary": "Accept owner device command (not execution proof)",
-        "description": "Returns HTTP 202 with ApiResponse data OwnerDeviceCommandResponseDto. status=PENDING and actualStateChanged=false on accept. IdempotencyKey required. Device-confirmed arm/siren only via later ACK/STATE."
+        "description": "Returns HTTP 202 with ApiResponse data OwnerDeviceCommandResponseDto. status=PENDING and actualStateChanged=false on accept. IdempotencyKey required. Device-confirmed arm/siren only via later ACK/STATE.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/owner/devices/{deviceId}/commands/{commandId}": {
@@ -775,10 +1403,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOwnerDeviceCommand"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/owner/devices": {
@@ -788,10 +1448,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOwnerDeviceList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/owner/devices/{deviceId}": {
@@ -812,10 +1504,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOwnerDeviceDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/owner/notifications": {
@@ -825,10 +1549,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOwnerNotificationList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/owner/notifications/{notificationId}": {
@@ -849,10 +1605,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOwnerNotificationDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/owners": {
@@ -862,10 +1650,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminOwnerList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -892,10 +1712,42 @@
         },
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOwnerAccount"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/owners/{id}": {
@@ -916,10 +1768,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAdminOwnerItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -957,10 +1841,42 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOwnerAccount"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/owners/{id}/disable": {
@@ -981,10 +1897,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEmpty"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/admin/owners/{id}/archive": {
@@ -1005,10 +1953,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEmpty"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/me/push-tokens": {
@@ -1018,10 +1998,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePushTokenList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -1048,10 +2060,42 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePushToken"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -1059,10 +2103,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEmpty"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/me/push-tokens/{pushTokenId}": {
@@ -1083,10 +2159,42 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEmpty"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "x-implementation-status": "implemented"
+        "x-implementation-status": "implemented",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     }
   },
@@ -1498,6 +2606,1645 @@
           "refreshChannel",
           "user"
         ]
+      },
+      "OwnerDeviceIndicatorsDto": {
+        "type": "object",
+        "properties": {
+          "connectionStatus": {
+            "type": "string"
+          },
+          "armState": {
+            "type": "string"
+          },
+          "sirenState": {
+            "type": "string"
+          },
+          "healthState": {
+            "type": "string"
+          },
+          "healthCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastStateAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "stateSequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "clockTrusted": {
+            "type": "boolean"
+          },
+          "currentAlarmEventUid": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "powerSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "batteryPercent": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "heartbeatTimeoutSeconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "OwnerDeviceListItemDto": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "ownershipStatus": {
+            "type": "string"
+          },
+          "ownershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmedOwnershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "awaitingOwnershipAck": {
+            "type": "boolean"
+          },
+          "canControl": {
+            "type": "boolean"
+          },
+          "linkStatusMessage": {
+            "type": "string"
+          },
+          "indicators": {
+            "$ref": "#/components/schemas/OwnerDeviceIndicatorsDto",
+            "nullable": true
+          }
+        }
+      },
+      "OwnerDeviceDetailDto": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "ownershipStatus": {
+            "type": "string"
+          },
+          "ownershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmedOwnershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "awaitingOwnershipAck": {
+            "type": "boolean"
+          },
+          "canControl": {
+            "type": "boolean"
+          },
+          "linkStatusMessage": {
+            "type": "string"
+          },
+          "deviceLifecycleStatus": {
+            "type": "string"
+          },
+          "indicators": {
+            "$ref": "#/components/schemas/OwnerDeviceIndicatorsDto",
+            "nullable": true
+          }
+        }
+      },
+      "OwnerAlarmEventListItemDto": {
+        "type": "object",
+        "properties": {
+          "alarmEventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventUid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "occurredDeviceAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "clockTrusted": {
+            "type": "boolean"
+          },
+          "wasBuffered": {
+            "type": "boolean"
+          },
+          "mutedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "sensorKeySnapshot": {
+            "type": "string"
+          }
+        }
+      },
+      "OwnerNotificationListItemDto": {
+        "type": "object",
+        "properties": {
+          "notificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notificationType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancellationReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "alarmEventId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "deviceFaultId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "adminAlertId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "OwnerFaultDetailDto": {
+        "type": "object",
+        "properties": {
+          "deviceFaultId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "faultCode": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OwnerAdminAlertDetailDto": {
+        "type": "object",
+        "properties": {
+          "adminAlertId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OwnerNotificationDetailDto": {
+        "type": "object",
+        "properties": {
+          "notificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notificationType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastAttemptAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancellationReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "alarmEvent": {
+            "$ref": "#/components/schemas/OwnerAlarmEventListItemDto",
+            "nullable": true
+          },
+          "deviceFault": {
+            "$ref": "#/components/schemas/OwnerFaultDetailDto",
+            "nullable": true
+          },
+          "adminAlert": {
+            "$ref": "#/components/schemas/OwnerAdminAlertDetailDto",
+            "nullable": true
+          }
+        }
+      },
+      "PushTokenResponseDto": {
+        "type": "object",
+        "properties": {
+          "pushTokenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "registeredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PushTokenListItemDto": {
+        "type": "object",
+        "properties": {
+          "pushTokenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "registeredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "AdminOwnerListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userName": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "deletedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OwnerAccountResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userName": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "deletedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AdminDeviceIndicatorsDto": {
+        "type": "object",
+        "properties": {
+          "connectionStatus": {
+            "type": "string"
+          },
+          "armState": {
+            "type": "string"
+          },
+          "sirenState": {
+            "type": "string"
+          },
+          "healthState": {
+            "type": "string"
+          },
+          "healthCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastStateAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "stateSequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "clockTrusted": {
+            "type": "boolean"
+          },
+          "currentAlarmEventUid": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "powerSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "batteryPercent": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "heartbeatTimeoutSeconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AdminDeviceOverviewDto": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "hardwareUid": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "lifecycleStatus": {
+            "type": "string"
+          },
+          "currentOwnershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ownershipId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ownershipStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownerUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ownerUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownerFullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownershipVersion": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "confirmedOwnershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "awaitingOwnershipAck": {
+            "type": "boolean"
+          },
+          "indicators": {
+            "$ref": "#/components/schemas/AdminDeviceIndicatorsDto"
+          }
+        }
+      },
+      "RegisteredDeviceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "hardwareUid": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "lifecycleStatus": {
+            "type": "string"
+          },
+          "currentOwnershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "settingsVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "credentialAuthType": {
+            "type": "string"
+          },
+          "hasActiveCredential": {
+            "type": "boolean"
+          },
+          "hasApprovedSettings": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LinkedDeviceResponseDto": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "deviceLifecycleStatus": {
+            "type": "string"
+          },
+          "ownershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownershipStatus": {
+            "type": "string"
+          },
+          "ownershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmedOwnershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "armState": {
+            "type": "string"
+          },
+          "canControl": {
+            "type": "boolean"
+          },
+          "ownershipSyncQueued": {
+            "type": "boolean"
+          },
+          "ownershipSyncMessageType": {
+            "type": "string"
+          },
+          "linkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TransferredDeviceResponseDto": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "deviceLifecycleStatus": {
+            "type": "string"
+          },
+          "previousOwnershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "previousOwnerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "previousOwnershipStatus": {
+            "type": "string"
+          },
+          "ownershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownershipStatus": {
+            "type": "string"
+          },
+          "ownershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmedOwnershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "awaitingOwnershipAck": {
+            "type": "boolean"
+          },
+          "armState": {
+            "type": "string"
+          },
+          "canPublishCommands": {
+            "type": "boolean"
+          },
+          "cancelledCommands": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelledNotifications": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ownershipSyncQueued": {
+            "type": "boolean"
+          },
+          "ownershipSyncMessageType": {
+            "type": "string"
+          },
+          "transferredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "UnlinkedDeviceResponseDto": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "deviceLifecycleStatus": {
+            "type": "string"
+          },
+          "closedOwnershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "closedOwnerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "closedOwnershipStatus": {
+            "type": "string"
+          },
+          "ownershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmedOwnershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cancelledCommands": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelledNotifications": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ownershipSyncQueued": {
+            "type": "boolean"
+          },
+          "ownershipSyncMessageType": {
+            "type": "string"
+          },
+          "unlinkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ArchivedDeviceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "hardwareUid": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "lifecycleStatus": {
+            "type": "string"
+          },
+          "retiredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "currentOwnershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ownershipEnded": {
+            "type": "boolean"
+          },
+          "closedOwnershipStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "closedOwnershipId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ownershipSyncQueued": {
+            "type": "boolean"
+          },
+          "credentialsRevoked": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasActiveCredential": {
+            "type": "boolean"
+          },
+          "brokerAccessRevoked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AdminAlertItemDto": {
+        "type": "object",
+        "properties": {
+          "adminAlertId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "senderUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipientUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "notificationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "notificationStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "deliveryAttemptStatus": {
+            "type": "string"
+          },
+          "deliveryAttempted": {
+            "type": "boolean"
+          },
+          "lastAttemptAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "DeviceFaultAdminItemDto": {
+        "type": "object",
+        "properties": {
+          "deviceFaultId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "faultUid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownershipId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "sensorId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "faultCode": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "deviceOccurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "details": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownershipVersion": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AuditLogItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "actorUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "action": {
+            "type": "string"
+          },
+          "targetType": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "result": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "details": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PagedResultAdminAlertItem": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminAlertItemDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ]
+      },
+      "PagedResultDeviceFaultAdminItem": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceFaultAdminItemDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ]
+      },
+      "PagedResultAuditLogItem": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditLogItemDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ]
+      },
+      "ApiResponseEmpty": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseAuthTokens": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AuthTokensResponseDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseMe": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/MeResponseDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseOwnerDeviceList": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerDeviceListItemDto"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseOwnerDeviceDetail": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/OwnerDeviceDetailDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseOwnerDeviceCommandList": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerDeviceCommandResponseDto"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseOwnerAlarmEventList": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerAlarmEventListItemDto"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseOwnerAlarmEvent": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/OwnerAlarmEventListItemDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseOwnerNotificationList": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerNotificationListItemDto"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseOwnerNotificationDetail": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/OwnerNotificationDetailDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponsePushTokenList": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PushTokenListItemDto"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponsePushToken": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/PushTokenResponseDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseAdminOwnerList": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOwnerListItemDto"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseAdminOwnerItem": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdminOwnerListItemDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseOwnerAccount": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/OwnerAccountResponseDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseAdminDeviceOverviewList": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminDeviceOverviewDto"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseAdminDeviceOverview": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdminDeviceOverviewDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseRegisteredDevice": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/RegisteredDeviceResponseDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseLinkedDevice": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/LinkedDeviceResponseDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseTransferredDevice": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/TransferredDeviceResponseDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseUnlinkedDevice": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/UnlinkedDeviceResponseDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseArchivedDevice": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ArchivedDeviceResponseDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseAdminAlert": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AdminAlertItemDto"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseAdminAlertPage": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultAdminAlertItem"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseDeviceFaultPage": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultDeviceFaultAdminItem"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ApiResponseAuditLogPage": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/PagedResultAuditLogItem"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "success"
+        ]
       }
     },
     "securitySchemes": {
@@ -1506,6 +4253,18 @@
         "description": "JWT Access Token. Example: Bearer {token}",
         "scheme": "bearer",
         "bearerFormat": "JWT"
+      },
+      "RefreshCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "esp32_rt",
+        "description": "HttpOnly refresh token cookie used on Web /api/auth/refresh and /api/auth/logout"
+      },
+      "CsrfToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-TOKEN",
+        "description": "Signed anti-CSRF header paired with RefreshCookie for Web cookie refresh"
       }
     }
   },
