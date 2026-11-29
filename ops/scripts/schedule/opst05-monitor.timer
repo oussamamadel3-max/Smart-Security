@@ -1,0 +1,10 @@
+[Unit]
+Description=5-minute timer for opst05-monitor.service (smartsecurity)
+# Deployable systemd timer for OPS-T-05 - NOT installed by this repo.
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,5 @@
+# Deployable cron entry for OPS-T-05 - NOT installed by this repo.
+# Runs one monitoring cycle every 5 minutes. ReceiverUrl should point at the
+# host's real alert channel (webhook/on-call tool), not the local test
+# receiver used in this repository's drills.
+*/5 * * * * cd /opt/smartsecurity/ops && pwsh -NoProfile -File ./scripts/Invoke-OpsT05MonitorCycle.ps1 -ReceiverUrl "https://REPLACE-WITH-REAL-ALERT-WEBHOOK" >> /var/log/smartsecurity/opst05-monitor.log 2>&1

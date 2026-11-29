@@ -3,6 +3,7 @@ using API.Extensions;
 using API.Filters;
 using API.Middleware;
 using Application.Options;
+using Infrastructure.Health;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -47,7 +48,11 @@ builder.Services.AddCors(options =>
 // OPS-T-03: distinguish process liveness from dependency readiness (DB).
 builder.Services.AddHealthChecks()
     .AddCheck("self", () => HealthCheckResult.Healthy("process alive"), tags: ["live"])
-    .AddDbContextCheck<AppDbContext>("postgres", tags: ["ready"]);
+    .AddDbContextCheck<AppDbContext>("postgres", tags: ["ready"])
+    .AddCheck<MqttOutboxWorkerHealthCheck>("mqtt-outbox-worker", tags: ["workers"])
+    .AddCheck<MqttInboundWorkerHealthCheck>("mqtt-inbound-worker", tags: ["workers"])
+    .AddCheck<FcmWorkerHealthCheck>("fcm-worker", tags: ["workers"])
+    .AddCheck<OperationalRetentionWorkerHealthCheck>("operational-retention-worker", tags: ["workers"]);
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
     ForwardedHeadersSetup.Configure(options, builder.Configuration));
@@ -97,6 +102,26 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("live")
+});
+app.MapHealthChecks("/health/workers", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("workers")
+});
+app.MapHealthChecks("/health/workers/outbox", new HealthCheckOptions
+{
+    Predicate = check => check.Name == "mqtt-outbox-worker"
+});
+app.MapHealthChecks("/health/workers/mqtt-inbound", new HealthCheckOptions
+{
+    Predicate = check => check.Name == "mqtt-inbound-worker"
+});
+app.MapHealthChecks("/health/workers/fcm", new HealthCheckOptions
+{
+    Predicate = check => check.Name == "fcm-worker"
+});
+app.MapHealthChecks("/health/workers/operational-retention", new HealthCheckOptions
+{
+    Predicate = check => check.Name == "operational-retention-worker"
 });
 
 #endregion

@@ -1,0 +1,9 @@
+# Deployable cron entry for OPS-T-04 - NOT installed by this repo. Install
+# with `crontab -e` on the target host only, after DEP-OPS-03 is resolved.
+# Assumes PowerShell (pwsh) is installed on that host and /opt/smartsecurity
+# is where this repository is deployed.
+#
+# Daily at 02:30 host time, satisfies the RPO <= 24h target from
+# ops-development-tasks.md T-04 (one backup per day).
+30 2 * * * cd /opt/smartsecurity/ops && pwsh -NoProfile -File ./scripts/Backup-Postgres.ps1 >> /var/log/smartsecurity/opst04-backup.log 2>&1
+35 2 * * * cd /opt/smartsecurity/ops && pwsh -NoProfile -File ./scripts/Backup-BrokerConfig.ps1 >> /var/log/smartsecurity/opst04-backup.log 2>&1

@@ -1,6 +1,7 @@
 using Application.Interfaces;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Logging;
 using Application.Options;
 using Domain.Constants;
 using Domain.Entities.Commands;
@@ -296,6 +297,9 @@ public sealed class OutboxDispatchService : IOutboxDispatchService
                 outbox.ProcessedAt = now;
             return;
         }
+
+        using var _logScope = ObservabilityLogScopes.BeginOutboxCommand(
+            _logger, deviceId, command.IdempotencyKey, command.Id, outboxId);
 
         if (command.Status is DbStatusCodes.CommandStatus.Cancelled
             or DbStatusCodes.CommandStatus.Executed

@@ -1,6 +1,6 @@
 # الاعتماديات والأعمال المؤجلة — G0 / G1
 
-**آخر تحديث:** 2026-11-22 (OPS-T-03 تحقق محلي تكميلي؛ HTTPS العام معلّق؛ G1 BLOCKED؛ 26/50)  
+**آخر تحديث:** 2026-11-22 (جولة إغلاق فجوات نهائية — DEP-OPS-05 أُغلقت برمجياً (مراقبة دورية+لوحة+تنبيه حقيقي)؛ DEP-OPS-04 بلا تغيير؛ HTTPS العام معلّق؛ G1 BLOCKED؛ 26/50؛ انظر `docs/reports/software-completion/OPS-INT-FINAL-GAP-CLOSURE-REPORT.md`)  
 **الحالة:** مرجع مركزي لما لا يُكمل حالياً بسبب عتاد أو معايرة أو أدلة ميدانية أو اعتمادات خارجية.  
 **لا يدخل في عدّاد المهام الرسمية 50.**  
 **مرجع قرارات المالك لهذه الجولة:** [`../reports/integration/G0-G1-OWNER-DECISIONS-REPORT.md`](../reports/integration/G0-G1-OWNER-DECISIONS-REPORT.md)  
@@ -43,6 +43,8 @@
 | DEP-MOB-01 | تشغيل الموبايل على جهاز/محاكٍ حقيقي وقبول ميداني | مؤجّل بموافقة مالك سابقة | MOB remaining · G2 جزئياً | جهاز Android/iOS + Backend متاح | سجل تشغيل يدوي للمسارات الحرجة | `DEFERRED — DEVICE RUN PENDING` |
 | DEP-WEB-01 | CSRF/Origin/CORS حي وتعطيل حساب ومتصفح ضد Backend حقيقي | قوالب + قائمة H1–H7 جاهزة؛ HTTPS المختبر المحلي (`local_certs`) ليس بديلاً | WEB-EXT · OPS-T-03 · G1 جزئياً | مضيف HTTPS staging مفوّض | محضر H1–H7 بلا أسرار | `CHECKLIST READY — LIVE HTTPS PENDING` |
 | DEP-OPS-03 | مضيف Staging حقيقي (نطاق + شهادة TLS + شبكة معزولة عن Production) | لا VPS/نطاق مفوّض. المكدس المحلي اُختبر (صورة API + صحة + إعادة تشغيل + volume). الشهادة العامة لم تُختبر | OPS-T-03 قبول HTTPS الحي · DEP-WEB-01 | توفير مضيف staging + شهادة بيئة + تفويض تشغيل | نتائج H1–H7 + `/health/ready` على المضيف العام | `BLOCKED BY EXTERNAL HOST` |
+| DEP-OPS-04 | جدولة النسخ الاحتياطي المشفّر خارج المضيف (cron/Task Scheduler/systemd-timer) | لا مضيف staging/production فعلي ليُجدوَل إليه النسخ؛ السكربتات والتمرين الكامل منفَّذان ومُختبَران محلياً 7/7 PASS | OPS-T-04 · DEP-OPS-03 | توفير مضيف + جدولة فعلية + ربط تنبيه الفشل بقناة on-call حقيقية | سجل تشغيل مجدوَل فعلي + تنبيه حقيقي عند فشل محاكى | `SOFTWARE COMPLETE — EXTERNAL HOST SCHEDULING PENDING` |
+| DEP-OPS-05 | لوحة/تنبيه مراقبة دائم (OPS-07) | **أُغلقت برمجياً 2026-11-22** — مراقبة دورية (`Invoke-OpsT05MonitorCycle.ps1`) + لوحة HTML متولّدة (`ops/monitoring/dashboard.html`) + تنبيه حقيقي عند الحافة (`Send-OpsAlert`) مُختبَر فشل/تعافي فعلياً (13/13 PASS ×2) | OPS-T-05 ✓ (برمجياً) | تسجيل الجدولة على مضيف حقيقي + توجيه التنبيه لأداة on-call فعلية | انظر `OPS-T-05-report.md` §10 | `SOFTWARE COMPLETE — SCHEDULING/REAL ALERT TOOL PENDING EXTERNAL HOST` |
 | DEP-G0-01 | إغلاق بوابة G0 / ESP-T-01 | موافقة `APPROVE TASK CLOSURE` غير صادرة؛ قياسات معلّقة | ESP-T-01 · G0 | سد الاعتماديات العتادية المطلوبة + موافقة مالك بالصيغة المعتمدة | بطاقات T-01 `[x]` بعد الموافقة فقط | `NOT CLOSED` |
 | DEP-G1-01 | اجتياز G1 (G1-01…G1-10) | أدلة إلزامية ناقصة؛ قرارات العقد ≠ اجتياز البوابة | INT-T-04 · G1 | شهادة/عتاد حرج حسب البنود + محضر ثلاثي | `G1 READY FOR APPROVAL` ثم اعتماد صريح | `BLOCKED` |
 | DEP-G2-01 | قبول نهائي AC-T-01…AC-T-25 | يعتمد على G1 وميداني | INT-T-05 · G2 | G1 معتمد + بيئات staging/ميداني | مصفوفة القبول كاملة | `NOT CLOSED` |

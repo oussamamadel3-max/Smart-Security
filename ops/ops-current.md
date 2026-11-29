@@ -41,3 +41,17 @@ Official **26/50** · Ops **2/6** حتى موافقة الإغلاق.
 ## التالي بعد الإغلاق فقط
 
 - OPS-T-04 و/أو INT-T-04 بتفويض START — **لا بدء تلقائي**.
+
+## استكمال برمجي 2026-11-22 (تفويض Autonomous Sequential Ops/Integration)
+
+- **OPS-T-04** (نسخ/استعادة): **SOFTWARE COMPLETE (LOCAL RUNTIME VALIDATED) — EXTERNAL HOST SCHEDULING PENDING**. تمرين كامل 7/7 PASS مرتين. التقرير: `docs/reports/ops/OPS-T-04-report.md`.
+- **OPS-T-05** (مراقبة/correlation): **SOFTWARE PARTIAL** — فحص صحة/قرص/أسرار 6/6 PASS؛ لوحة/تنبيه دائم لم يُبنَ (فجوة برمجية مسجَّلة). التقرير: `docs/reports/ops/OPS-T-05-report.md`.
+- **OPS-T-06** (ميداني): **BLOCKED BY HARDWARE/FIELD** — لا عمل برمجي ممكن. التقرير: `docs/reports/ops/OPS-T-06-report.md`.
+- **لا إغلاق رسمي لأي بطاقة. لا تغيير على 26/50 أو Ops 2/6.** التقرير الموحد: `docs/reports/software-completion/OPS-INT-FINAL-SOFTWARE-COMPLETION-REPORT.md`.
+
+## جولة إغلاق الفجوات 2026-11-22 (تفويض OPS + INTEGRATION — FINAL SOFTWARE GAP CLOSURE)
+
+- **OPS-T-04**: تدقيق أمني كشف أن AES-256-CBC بلا HMAC لا يكشف تلاعباً (مُثبَت عملياً)؛ أُضيف HMAC-SHA256 مرتبط بكلمة السر + حماية ACL للملفات المفكوكة + تسليم تنبيه حقيقي + جدولة قابلة للنشر. **10/10 PASS** مرتين. التقرير مُحدَّث.
+- **OPS-T-05**: الفجوة السابقة (لا لوحة/تنبيه) **عولجت** — مراقبة دورية + لوحة HTML متولّدة + تنبيه حقيقي عند الحافة + اختبار فشل/تعافي فعلي. **13/13 PASS** مرتين. الحكم الجديد: **SOFTWARE COMPLETE**.
+- **OPS-T-06**: بلا تغيير — يبقى BLOCKED BY HARDWARE/FIELD.
+- **لا إغلاق رسمي. لا تغيير على 26/50 أو Ops 2/6 أو أي بوابة.** التقرير التكميلي: `docs/reports/software-completion/OPS-INT-FINAL-GAP-CLOSURE-REPORT.md`.

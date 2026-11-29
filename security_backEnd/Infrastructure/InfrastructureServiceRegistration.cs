@@ -52,6 +52,8 @@ public static class InfrastructureServiceRegistration
         services.Configure<MqttOutboxOptions>(configuration.GetSection(MqttOutboxOptions.SectionName));
         services.Configure<MqttLivePublishOptions>(configuration.GetSection(MqttLivePublishOptions.SectionName));
         services.Configure<FcmOptions>(configuration.GetSection(FcmOptions.SectionName));
+        services.Configure<OperationalRetentionOptions>(configuration.GetSection(OperationalRetentionOptions.SectionName));
+        services.Configure<NfrTimingOptions>(configuration.GetSection(NfrTimingOptions.SectionName));
         var authOptions = configuration.GetSection(AuthOptions.SectionName).Get<AuthOptions>() ?? new AuthOptions();
         if (string.IsNullOrWhiteSpace(authOptions.Jwt.SigningKey) || authOptions.Jwt.SigningKey.Length < 32)
         {
@@ -141,6 +143,7 @@ public static class InfrastructureServiceRegistration
         services.AddScoped<INotificationDispatchRepository, NotificationDispatchRepository>();
         services.AddScoped<IMqttInboundDispatcher, MqttInboundDispatcher>();
         services.AddScoped<IOutboxDispatchService, OutboxDispatchService>();
+        services.AddScoped<IOperationalRetentionService, OperationalRetentionService>();
         services.AddSingleton<IMqttOutboundPublisher>(sp =>
         {
             var live = sp.GetRequiredService<IOptions<MqttLivePublishOptions>>().Value;
@@ -158,6 +161,7 @@ public static class InfrastructureServiceRegistration
         services.AddHostedService<MqttInboundHostedService>();
         services.AddHostedService<MqttOutboxHostedService>();
         services.AddHostedService<FcmNotificationHostedService>();
+        services.AddHostedService<OperationalRetentionHostedService>();
 
         return services;
     }

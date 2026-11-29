@@ -1,0 +1,9 @@
+[Unit]
+Description=OPS-T-04 encrypted PostgreSQL + broker config backup (smartsecurity)
+# Deployable systemd unit for OPS-T-04 - NOT installed by this repo.
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/smartsecurity/ops
+ExecStart=/usr/bin/pwsh -NoProfile -File ./scripts/Backup-Postgres.ps1
+ExecStartPost=/usr/bin/pwsh -NoProfile -File ./scripts/Backup-BrokerConfig.ps1

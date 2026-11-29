@@ -6,6 +6,7 @@ using API.IntegrationTests.Support;
 using Application.Dtos.MqttDtos;
 using Application.Interfaces.Services;
 using Domain.Constants;
+using Domain.Entities.Events;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -161,6 +162,38 @@ public sealed class DeviceCommandLifecycleTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Mute_Command_Ack_Sets_MutedAt_Without_Ending_Alarm()
+    {
+        using var adminClient = await CreateAuthorizedClientAsync(AuthApiFactory.AdminUserName);
+        var deviceId = await RegisterActivateAndOnlineAsync(adminClient, "hw-life-mute-01", "كتم ACK");
+        var eventUid = Guid.NewGuid();
+        await IngestAlarmAsync(deviceId, eventUid, 1);
+        await IngestStateAsync(deviceId, 2, DbStatusCodes.Arm.Armed, 1, DbStatusCodes.Siren.Alarm, eventUid);
+
+        using var ownerClient = await CreateAuthorizedClientAsync(AuthApiFactory.OwnerUserName);
+        var post = await ownerClient.PostAsJsonAsync($"/api/owner/devices/{deviceId}/commands", new
+        {
+            type = DbStatusCodes.CommandType.MuteAlarm,
+            idempotencyKey = Guid.NewGuid(),
+            targetAlarmEventUid = eventUid
+        });
+        Assert.Equal(HttpStatusCode.Accepted, post.StatusCode);
+        var commandId = (await AuthApiFactory.ReadDataAsync(post)).GetProperty("commandId").GetGuid();
+
+        var ack = await IngestCommandAckAsync(
+            deviceId, commandId, 1, DbStatusCodes.CommandStatus.Executed, 5,
+            DbStatusCodes.Arm.Armed, DbStatusCodes.Siren.Off, eventUid);
+        Assert.True(ack.CommandClosed);
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var alarm = await db.AlarmEvents.SingleAsync(e => e.DeviceId == deviceId && e.EventUid == eventUid);
+        Assert.Equal(AlarmEventDraft.AlarmPhase.Active, alarm.Status);
+        Assert.NotNull(alarm.MutedAt);
+        Assert.Null(alarm.EndedReceivedAt);
+    }
+
+    [Fact]
     public async Task TimedOut_Blocks_Conflicting_Until_State_Reconciliation()
     {
         using var adminClient = await CreateAuthorizedClientAsync(AuthApiFactory.AdminUserName);
@@ -309,7 +342,9 @@ public sealed class DeviceCommandLifecycleTests : IAsyncLifetime
         long ownershipVersion,
         string status,
         long resultStateSequence,
-        string arm)
+        string arm,
+        string? siren = null,
+        Guid? currentAlarmEventUid = null)
     {
         await using var scope = _factory.Services.CreateAsyncScope();
         var ingest = scope.ServiceProvider.GetRequiredService<IDeviceInboundTelemetryService>();
@@ -330,19 +365,48 @@ public sealed class DeviceCommandLifecycleTests : IAsyncLifetime
                 status,
                 resultStateSequence,
                 armState = arm,
-                sirenState = DbStatusCodes.Siren.Off,
+                sirenState = siren ?? DbStatusCodes.Siren.Off,
                 healthState = DbStatusCodes.Diagnostic.Unknown,
-                currentAlarmEventUid = (Guid?)null,
+                currentAlarmEventUid,
                 clockTrusted = false
             })
         });
+    }
+
+    private async Task IngestAlarmAsync(Guid deviceId, Guid eventUid, long ownershipVersion)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var ingest = scope.ServiceProvider.GetRequiredService<IAlarmEventIngestService>();
+        var result = await ingest.IngestAsync(new DeviceInboundEnvelope
+        {
+            TopicDeviceId = deviceId,
+            AuthenticatedDeviceId = deviceId,
+            Topic = AlarmEventDraft.Topics.Events(deviceId),
+            PayloadJson = JsonSerializer.Serialize(new
+            {
+                schemaVersion = AlarmEventDraft.SchemaVersion,
+                deviceId,
+                messageId = Guid.NewGuid(),
+                messageType = AlarmEventDraft.MessageTypes.AlarmEvent,
+                bootId = "boot-life",
+                eventUid,
+                ownershipVersion,
+                sensorKey = "vibration-1",
+                wasBuffered = false,
+                clockTrusted = true,
+                occurredDeviceAt = DateTimeOffset.UtcNow
+            })
+        });
+        Assert.Equal(AlarmEventDraft.IngestOutcomes.Applied, result.Outcome);
     }
 
     private async Task IngestStateAsync(
         Guid deviceId,
         long stateSequence,
         string arm,
-        long confirmedOwnershipVersion)
+        long confirmedOwnershipVersion,
+        string? siren = null,
+        Guid? currentAlarmEventUid = null)
     {
         await using var scope = _factory.Services.CreateAsyncScope();
         var ingest = scope.ServiceProvider.GetRequiredService<IDeviceInboundTelemetryService>();
@@ -361,9 +425,9 @@ public sealed class DeviceCommandLifecycleTests : IAsyncLifetime
                 stateSequence,
                 confirmedOwnershipVersion,
                 armState = arm,
-                sirenState = DbStatusCodes.Siren.Off,
+                sirenState = siren ?? DbStatusCodes.Siren.Off,
                 healthState = DbStatusCodes.Diagnostic.Unknown,
-                currentAlarmEventUid = (Guid?)null,
+                currentAlarmEventUid,
                 clockTrusted = false
             })
         });

@@ -24,3 +24,6 @@ tls/*.pfx
 scripts/.cache/
 tmp/
 logs/
+backups/
+backups-restore-scratch/
+monitoring/

@@ -26,6 +26,24 @@ public sealed class AlarmEventRepository : IAlarmEventRepository
             e => e.DeviceId == deviceId && e.EventUid == eventUid,
             ct);
 
+    public async Task<AlarmEvent?> FindByDeviceAndEventUidForUpdateAsync(
+        Guid deviceId,
+        Guid eventUid,
+        CancellationToken ct = default)
+    {
+        await _db.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+             SELECT 1 FROM alarm_events
+             WHERE device_id = {deviceId} AND event_uid = {eventUid}
+             FOR UPDATE
+             """,
+            ct);
+
+        return await _db.AlarmEvents.SingleOrDefaultAsync(
+            e => e.DeviceId == deviceId && e.EventUid == eventUid,
+            ct);
+    }
+
     public Task<AlarmEvent?> GetByIdAsync(Guid alarmEventId, CancellationToken ct = default)
         => _db.AlarmEvents.SingleOrDefaultAsync(e => e.Id == alarmEventId, ct);
 

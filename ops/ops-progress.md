@@ -36,4 +36,24 @@
 ## نقطة التحقق التالية
 
 - [x] بدء OPS-T-03 بتفويض START
-- [ ] `APPROVE TASK CLOSURE: OPS-T-03` (لا بدء T-04 تلقائياً)
+- [ ] `APPROVE TASK CLOSURE: OPS-T-03`
+
+## استكمال برمجي 2026-11-22 (تفويض Autonomous Sequential)
+
+| التاريخ | المهمة | الحدث |
+|---------|--------|--------|
+| 2026-11-22 | T-04 | تنفيذ كامل (نسخ/استعادة مشفّرة + broker config)؛ تحقق محلي **7/7 PASS** مرتين متتاليتين. **SOFTWARE COMPLETE — EXTERNAL HOST SCHEDULING PENDING**. التقرير: `docs/reports/ops/OPS-T-04-report.md` |
+| 2026-11-22 | T-05 | تنفيذ جزئي (فحص صحة/قرص/أسرار/TCP)؛ تحقق محلي **6/6 PASS**. لوحة/تنبيه دائم فجوة برمجية غير معالجة. التقرير: `docs/reports/ops/OPS-T-05-report.md` |
+| 2026-11-22 | T-06 | توثيق BLOCKED BY HARDWARE/FIELD — لا عمل برمجي ممكن. التقرير: `docs/reports/ops/OPS-T-06-report.md` |
+
+**العدّاد بلا تغيير: Ops 2/6 · النظام 26/50.** لا إغلاق رسمي. التقرير الموحد: `docs/reports/software-completion/OPS-INT-FINAL-SOFTWARE-COMPLETION-REPORT.md`.
+
+## جولة إغلاق الفجوات 2026-11-22
+
+| المهمة | الحدث |
+|--------|--------|
+| T-04 | تدقيق أمني + HMAC تلاعب + تنبيه حقيقي + جدولة قابلة للنشر؛ **10/10 PASS** مرتين |
+| T-05 | مراقبة دورية + لوحة + تنبيه حقيقي + اختبار فشل/تعافي فعلي؛ **13/13 PASS** مرتين؛ الحكم أصبح SOFTWARE COMPLETE |
+| T-06 | بلا تغيير — BLOCKED BY HARDWARE/FIELD |
+
+**العدّاد بلا تغيير: Ops 2/6 · النظام 26/50.** التقرير التكميلي: `docs/reports/software-completion/OPS-INT-FINAL-GAP-CLOSURE-REPORT.md`.

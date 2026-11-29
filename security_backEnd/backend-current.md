@@ -1,29 +1,33 @@
 # المهمة الجارية — باك إند
 
-status: waiting_closure_approval — partial test execution recorded; owner 2026-11-21 doc phase did not close this task
-task: BE-T-10 / T-10 — التكامل الآلي وبوابة القبول الخلفية (تنفيذ اختباري جزئي)
-srs: معايير قبول القسم 12 (خادم) · AC-T المرتبطة بالباك
-parent: يعتمد على تنفيذ T-05/T-06/T-07/T-09 الاختباري — **بلا إغلاق رسمي لها** و**بلا تجاوز G1**
-branch: (لم تُنشأ)
+status: two_cards_closed_2026-11-22 — awaiting next explicit task authorization
 worktree: C:/Users/Osama/Desktop/SmartSecurity/security_backEnd
 
-## الحكم الحالي
+## آخر إغلاق
 
-| البعد | الحالة |
-|--------|--------|
-| التفويض | صريح سابقاً — تنفيذ اختباري جزئي |
-| SS-P9-010 | وحدات قواعد منفَّذة؛ `Application.Tests` **80/80 Passed** (عند آخر تشغيل موثّق في ورقة العمل) |
-| SS-P9-020 | PostgreSQL جزئي + انحدار؛ MQTT حي **Skipped/معلّق** بلا Broker/Docker مفوّض |
-| SS-P9-030 | `docs/BE_T10_ACCEPTANCE_TRACEABILITY_MATRIX.md` |
-| تعارض وثائقي | صُحِّح 2026-11-21 في `backend-development-tasks.md`: لم تعد الحالة «لم تبدأ» |
-| G1 / Mosquitto الحي / FCM إنتاجي | **غير منجزين** |
-| إغلاق | **ممنوع** دون `APPROVE TASK CLOSURE: BE-T-10`؛ لا `[x]` ولا نسب نهائية |
-| ملاحظة نظامية | التسلسل المعتمد التالي على مستوى النظام يبدأ بـ INT-T-01 (لم يُفَوَّض في جولة التوثيق) |
+- **BE-T-08** و **BE-T-11** مغلقتان بموافقة مالك صريحة `APPROVE TASK CLOSURE: BE-T-08` و`BE-T-11`.
+- التقارير: [`BE-T-08-CLOSURE-REPORT.md`](../docs/reports/backend/BE-T-08-CLOSURE-REPORT.md) · [`BE-T-11-CLOSURE-REPORT.md`](../docs/reports/backend/BE-T-11-CLOSURE-REPORT.md)
+- **العدّاد: Backend 7/13 · النظام 29/50 (58%)**
 
-## خارج النطاق الآن
+## الحالة الحالية لكل بطاقة بعد هذا الإغلاق
 
-- تعليم `[x]` أو تحديث نسب الإنجاز النهائية.
-- بدء INT-T-01/OPS-T-01 من هذه الورقة دون تفويض صريح.
-- تفعيل MQTT/FCM إنتاجي أو وضع أسرار في المستودع.
-- اعتبار Fake MQTT/FCM أو HTTP 202 أو PUBACK دليلاً على تنفيذ الجهاز.
-- تنفيذ فجوة `MutedAt` (مسجّلة تحت BE-T-05/`SS-P4-040`).
+| البطاقة | الحالة |
+|---------|--------|
+| T-05 | SOFTWARE COMPLETE — **G1 PENDING** (لا تُغلق قبل اعتماد G1) |
+| T-06 | SOFTWARE COMPLETE — **G1 PENDING** |
+| T-07 | SOFTWARE COMPLETE — **G1 PENDING** |
+| T-08 | **✓ مغلقة** 2026-11-22 |
+| T-10 | PARTIAL — EXTERNAL MQTT (189 Passed / 2 Failed حقيقية، بيئة وسيط) |
+| T-11 | **✓ مغلقة** 2026-11-22 (مُثبتة فعلياً على `ops/staging` المحلي) |
+| T-12 | SOFTWARE COMPLETE — **D-06 OPS PENDING** (قرار سياسة منتج + اختبار staging) |
+| T-13 | SCAFFOLD — **D-03 PENDING** |
+
+## مراجع
+
+- خطة الاستكمال: `docs/reports/software-completion/BACKEND-SOFTWARE-COMPLETION-PLAN.md`
+- تقرير موحد (الجولة الأولى): `docs/reports/software-completion/BACKEND-FINAL-SOFTWARE-COMPLETION-REPORT.md`
+- تقارير البطاقات: `docs/reports/backend/BE-T-XX-report.md` و`BE-T-08/11-CLOSURE-REPORT.md`
+
+## خارج النطاق
+
+- `[x]` لأي بطاقة أخرى غير T-08/T-11 · تغيير حكم G0/G1/G2 · MQTT/FCM إنتاجي · commit/push دون طلب صريح.

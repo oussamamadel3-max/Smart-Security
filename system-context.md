@@ -1,6 +1,6 @@
 # السياق العام — نظام الأمان الذكي
 
-آخر تحديث: 2026-11-22 (تنفيذ OPS-T-03 بانتظار إغلاق؛ 26/50 ثابت؛ Ops 2/6؛ G1 BLOCKED)  
+آخر تحديث: 2026-11-22 (**إغلاق INT-T-06 وBE-T-08 وBE-T-11** بموافقة مالك صريحة؛ تدقيق قبول INT-T-05 (غير قابلة للإغلاق المستقل عن G2)؛ **29/50 (58%)**؛ Ops 2/6؛ Integration 4/6؛ Backend 7/13؛ G1 BLOCKED — انظر تقارير الإغلاق في `docs/reports/integration/` و`docs/reports/backend/`)  
 الغرض: صورة واحدة لحالة كل المشاريع وتبعياتها؛ التفاصيل داخل `*-context.md` لكل مجلد.  
 التقدّم الزمني والمؤشرات: [`system-progress.md`](./system-progress.md) · **توضيح التسميات** في أعلى ذلك الملف.  
 قرارات المالك: [`docs/reports/integration/G0-G1-OWNER-DECISIONS-REPORT.md`](./docs/reports/integration/G0-G1-OWNER-DECISIONS-REPORT.md) · الاعتماديات: [`docs/gates/G0-G1-remaining-dependencies.md`](./docs/gates/G0-G1-remaining-dependencies.md)
@@ -28,11 +28,11 @@
 
 | مجلد | الدور | سياق | تقدّم | مهمة جارية | عدّ |
 |-------|--------|-------|--------|------------|-----|
-| `security_backEnd` | API · Identity · MQTT عمال · FCM خادم · PostgreSQL | [`backend-context`](./security_backEnd/backend-context.md) | [`backend-progress`](./security_backEnd/backend-progress.md) | T-05…T-08/T-10 تنفيذ اختباري بلا `[x]`؛ الإغلاق الإنتاجي بعد G1 حيث يلزم؛ MQTT/FCM إنتاجي معطّل | 5/13 |
+| `security_backEnd` | API · Identity · MQTT عمال · FCM خادم · PostgreSQL | [`backend-context`](./security_backEnd/backend-context.md) | [`backend-progress`](./security_backEnd/backend-progress.md) | T-08 ✓؛ T-11 ✓؛ T-05/T-06/T-07/T-10/T-12/T-13 بلا `[x]`؛ الإغلاق الإنتاجي بعد G1 حيث يلزم؛ MQTT/FCM إنتاجي معطّل | **7/13** |
 | `security_esp` | عتاد + firmware + إنذار محلي | [`esp-context`](./security_esp/esp-context.md) | [`esp-progress`](./security_esp/esp-progress.md) | قرارات مالك مثبّتة؛ **G0 NOT CLOSED**؛ ESP-T-01 بلا إغلاق؛ ESP-C 6/6؛ لا flash | 0/9 |
 | `security_mobile` | تطبيق مالك Flutter + FCM عميل + Wi-Fi محلي · يستهلك `packages/smart_security_app_core` | [`mobile-context`](./security_mobile/mobile-context.md) | [`mobile-progress`](./security_mobile/mobile-progress.md) | تسلسل T-01…T-08 مكتمل (عميل؛ ميداني مؤجّل) | 8/8 |
 | `admin_web` | Flutter Web مالك + أدمن · يستهلك نفس الحزمة المشتركة | [`web-context`](./admin_web/web-context.md) | [`web-progress`](./admin_web/web-progress.md) | لا تالية. T-01…T-08 وWEB-C مغلقة (عميل). الحي معلّق. ليست جاهزية إنتاج | 8/8 |
-| `integration` | عقود MQTT/HTTP · G1/G2 · مصفوفة قبول | [`integration-context`](./integration/integration-context.md) | [`integration-progress`](./integration/integration-progress.md) | INT-T-01 ✓؛ INT-T-02 ✓؛ INT-T-03 ✓؛ التالية **INT-T-04** بانتظار START | **3/6** |
+| `integration` | عقود MQTT/HTTP · G1/G2 · مصفوفة قبول | [`integration-context`](./integration/integration-context.md) | [`integration-progress`](./integration/integration-progress.md) | INT-T-01 ✓؛ INT-T-02 ✓؛ INT-T-03 ✓؛ INT-T-06 ✓؛ التالية **INT-T-04** بانتظار G1-10؛ **INT-T-05** غير قابلة للإغلاق المستقل عن G2 | **4/6** |
 | `ops` | Compose · بيئات · نشر · نسخ · ميداني | [`ops-context`](./ops/ops-context.md) | [`ops-progress`](./ops/ops-progress.md) | OPS-T-01 ✓؛ OPS-T-02 ✓؛ **OPS-T-03** برمجي مكتمل — EXTERNAL VALIDATION PENDING | **2/6** |
 
 ## ترتيب التنفيذ المقترح (مرتفع المستوى)

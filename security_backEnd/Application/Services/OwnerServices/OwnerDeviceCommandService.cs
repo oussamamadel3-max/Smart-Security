@@ -4,11 +4,13 @@ using Application.Dtos.OwnerDtos;
 using Application.Interfaces;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Logging;
 using Domain.Constants;
 using Domain.Entities.Commands;
 using Domain.Entities.Operations;
 using Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Application.Services.OwnerServices;
 
@@ -31,17 +33,20 @@ public sealed class OwnerDeviceCommandService : IOwnerDeviceCommandService
     private readonly IDeviceCommandRepository _commands;
     private readonly IUnitOfWork _uow;
     private readonly IAuditLogService _audit;
+    private readonly ILogger<OwnerDeviceCommandService> _logger;
 
     public OwnerDeviceCommandService(
         IDeviceRepository devices,
         IDeviceCommandRepository commands,
         IUnitOfWork uow,
-        IAuditLogService audit)
+        IAuditLogService audit,
+        ILogger<OwnerDeviceCommandService> logger)
     {
         _devices = devices;
         _commands = commands;
         _uow = uow;
         _audit = audit;
+        _logger = logger;
     }
 
     public async Task<OwnerDeviceCommandResponseDto> CreateAsync(
@@ -186,6 +191,9 @@ public sealed class OwnerDeviceCommandService : IOwnerDeviceCommandService
             _commands.AddCommand(command);
             _commands.AddStatusHistory(history);
             _commands.AddOutboxMessage(outbox);
+
+            using var _logScope = ObservabilityLogScopes.BeginOwnerCommand(
+                _logger, deviceId, request.IdempotencyKey, commandId);
 
             await _audit.WriteAsync(
                 ownerUserId,

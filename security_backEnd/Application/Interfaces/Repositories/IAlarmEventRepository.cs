@@ -15,6 +15,12 @@ public interface IAlarmEventRepository
         Guid eventUid,
         CancellationToken ct = default);
 
+    /// <summary>Loads alarm row under PostgreSQL <c>FOR UPDATE</c> for mute/phase updates.</summary>
+    Task<AlarmEvent?> FindByDeviceAndEventUidForUpdateAsync(
+        Guid deviceId,
+        Guid eventUid,
+        CancellationToken ct = default);
+
     Task<AlarmEvent?> GetByIdAsync(Guid alarmEventId, CancellationToken ct = default);
 
     void AddAlarmEvent(AlarmEvent alarmEvent);

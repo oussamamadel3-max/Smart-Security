@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily timer for opst04-backup.service (smartsecurity)
+# Deployable systemd timer for OPS-T-04 - NOT installed by this repo.
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

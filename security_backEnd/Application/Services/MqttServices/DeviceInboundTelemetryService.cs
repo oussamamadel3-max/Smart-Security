@@ -3,10 +3,12 @@ using Application.Dtos.MqttDtos;
 using Application.Interfaces;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Logging;
 using Domain.Constants;
 using Domain.Entities.Commands;
 using Domain.Entities.Devices;
 using Domain.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace Application.Services.MqttServices;
 
@@ -46,19 +48,25 @@ public sealed class DeviceInboundTelemetryService : IDeviceInboundTelemetryServi
 
     private readonly IDeviceRepository _devices;
     private readonly IDeviceCommandRepository _commands;
+    private readonly IAlarmEventRepository _alarms;
     private readonly IUnitOfWork _uow;
     private readonly IAuditLogService _audit;
+    private readonly ILogger<DeviceInboundTelemetryService> _logger;
 
     public DeviceInboundTelemetryService(
         IDeviceRepository devices,
         IDeviceCommandRepository commands,
+        IAlarmEventRepository alarms,
         IUnitOfWork uow,
-        IAuditLogService audit)
+        IAuditLogService audit,
+        ILogger<DeviceInboundTelemetryService> logger)
     {
         _devices = devices;
         _commands = commands;
+        _alarms = alarms;
         _uow = uow;
         _audit = audit;
+        _logger = logger;
     }
 
     public async Task<DeviceInboundIngestResultDto> IngestAsync(
@@ -104,6 +112,7 @@ public sealed class DeviceInboundTelemetryService : IDeviceInboundTelemetryServi
         }
 
         await using var tx = await _uow.BeginTransactionAsync(ct);
+        using var _logScope = ObservabilityLogScopes.BeginDeviceMessage(_logger, parsed.DeviceId, parsed.MessageId);
         try
         {
             var device = await _devices.GetByIdAsync(parsed.DeviceId, ct);
@@ -347,16 +356,18 @@ public sealed class DeviceInboundTelemetryService : IDeviceInboundTelemetryServi
 
         var messageType = RequireString(root, "messageType");
         var deviceId = RequireGuid(root, "deviceId");
-        _ = RequireGuid(root, "messageId");
+        var messageId = RequireGuid(root, "messageId");
         _ = RequireString(root, "bootId");
 
-        return messageType switch
+        var parsed = messageType switch
         {
             MqttInboundDraft.MessageTypes.Heartbeat => ParseHeartbeat(root, deviceId, messageType),
             MqttInboundDraft.MessageTypes.State => ParseState(root, deviceId, messageType),
             MqttInboundDraft.MessageTypes.CommandAck => ParseCommandAck(root, deviceId, messageType),
             _ => throw new BadRequestException("نوع الرسالة غير مدعوم في هذا المسار.", "UNSUPPORTED_MESSAGE_TYPE")
         };
+        parsed.MessageId = messageId;
+        return parsed;
     }
 
     private static ParsedInboundMessage ParseHeartbeat(JsonElement root, Guid deviceId, string messageType)
@@ -504,9 +515,33 @@ public sealed class DeviceInboundTelemetryService : IDeviceInboundTelemetryServi
             IsLateAck = isLate
         });
 
+        if (string.Equals(ackStatus, DbStatusCodes.CommandStatus.Executed, StringComparison.Ordinal)
+            && command.CommandType == DbStatusCodes.CommandType.MuteAlarm
+            && command.TargetAlarmEventUid is Guid targetUid)
+        {
+            await TryRecordMuteAcknowledgementAsync(deviceId, targetUid, now, ct);
+        }
+
         // stateSequenceApplied is informational for callers; device_states update happens separately.
         _ = stateSequenceApplied;
         return true;
+    }
+
+    private async Task TryRecordMuteAcknowledgementAsync(
+        Guid deviceId,
+        Guid eventUid,
+        DateTimeOffset now,
+        CancellationToken ct)
+    {
+        var alarm = await _alarms.FindByDeviceAndEventUidForUpdateAsync(deviceId, eventUid, ct);
+        if (alarm is null)
+            return;
+
+        if (string.Equals(alarm.Status, AlarmEventDraft.AlarmPhase.Ended, StringComparison.Ordinal))
+            return;
+
+        if (alarm.MutedAt is null)
+            alarm.MutedAt = now;
     }
 
     private async Task ReconcileTimedOutCommandsAsync(
@@ -668,6 +703,7 @@ public sealed class DeviceInboundTelemetryService : IDeviceInboundTelemetryServi
 
     private sealed class ParsedInboundMessage
     {
+        public Guid MessageId { get; set; }
         public Guid DeviceId { get; init; }
         public string MessageType { get; init; } = string.Empty;
         public long? Sequence { get; init; }

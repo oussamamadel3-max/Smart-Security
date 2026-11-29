@@ -33,13 +33,13 @@
 
 | مشروع | ملف التقدّم | مكتمل / الكل | الجارية | النسبة |
 |--------|-------------|--------------|---------|--------|
-| باك إند | [`security_backEnd/backend-progress.md`](./security_backEnd/backend-progress.md) | 5 / 13 | T-05…T-08/T-10 تنفيذ اختباري بلا `[x]`؛ T-09 ✓ | ~38% |
+| باك إند | [`security_backEnd/backend-progress.md`](./security_backEnd/backend-progress.md) | **7 / 13** | T-08 ✓؛ T-11 ✓؛ T-05/T-06/T-07 بانتظار G1؛ T-10/T-12/T-13 بلا `[x]` | **~54%** |
 | ESP | [`security_esp/esp-progress.md`](./security_esp/esp-progress.md) | 0 / 9 (`[x]`) · ESP-C 6/6 · connectivity مبني | قرارات مالك مثبّتة؛ G0 NOT CLOSED؛ ESP-T-01 بلا إغلاق | 0% رسمياً |
 | موبايل | [`security_mobile/mobile-progress.md`](./security_mobile/mobile-progress.md) | 8 / 8 | تسلسل عميل مكتمل | 100% |
 | ويب | [`admin_web/web-progress.md`](./admin_web/web-progress.md) | 8 / 8 | لا تالية. استكمال WEB-C خارج العدّاد. الحي معلّق | 8/8؛ ليست جاهزية إنتاج |
-| تكامل | [`integration/integration-progress.md`](./integration/integration-progress.md) | **3 / 6** | INT-T-01 ✓؛ INT-T-02 ✓؛ INT-T-03 ✓؛ التالية INT-T-04 بانتظار START | 50% |
+| تكامل | [`integration/integration-progress.md`](./integration/integration-progress.md) | **4 / 6** | INT-T-01 ✓؛ INT-T-02 ✓؛ INT-T-03 ✓؛ INT-T-06 ✓؛ التالية INT-T-04 بانتظار G1-10؛ INT-T-05 غير قابلة للإغلاق المستقل عن G2 | ~67% |
 | تشغيل | [`ops/ops-progress.md`](./ops/ops-progress.md) | **2 / 6** | OPS-T-01 ✓؛ OPS-T-02 ✓؛ OPS-T-03 برمجي — EXTERNAL VALIDATION PENDING | ~33% |
-| **المجموع** | — | **26 / 50** | — | **52%** |
+| **المجموع** | — | **29 / 50** | — | **58%** |
 
 ## سجل عام (معالم فقط)
 
@@ -80,13 +80,19 @@
 | 2026-11-22 | `ops` | **إغلاق OPS-T-02** بموافقة المالك — ENVIRONMENT ISOLATION ACCEPTED؛ G1 تبقى BLOCKED. العدّاد **26/50** · Ops **2/6**. الإغلاق: `docs/reports/ops/OPS-T-02-CLOSURE-REPORT.md`. |
 
 | 2026-11-22 | `ops` | تنفيذ **OPS-T-03** (قوالب staging + live/ready + Test-OpsT03؛ HTTPS حي NOT VERIFIED). بانتظار موافقة الإغلاق. العدّاد **26/50** · Ops **2/6** بلا تغيير. التقرير: `docs/reports/ops/OPS-T-03-report.md`. |
-| 2026-11-22 | `ops` | تحقق تكميلي OPS-T-03: Forwarded Headers مقيّدة، صورة API محلية، صحة/إعادة تشغيل/volume، HTTPS مختبر فقط. H1–H7 العام ما زال معلّقاً. العدّاد **26/50** · Ops **2/6**. التقرير: `docs/reports/ops/OPS-T-03-supplement-report.md`. |
+| 2026-11-22 | `ops` | تحقق تكميلي OPS-T-03: Forwarded Headers مقيّدة، صورة API محلية، صحة/إعادة تشغيل/volume، HTTPS مختبر فقط. H1–H7 العام ما زال معلّقاً. العدّاد **26/50** · Ops **2/6**. التقرير: `docs/reports/ops/OPS-T-03-supplement-report.md`.
+| 2026-11-22 | `ops`/`integration` | استكمال برمجي تحت تفويض Autonomous Sequential: OPS-T-04 (نسخ/استعادة، 7/7 PASS محلياً)، OPS-T-05 جزئي (6/6 PASS، لوحة/تنبيه دائم فجوة متبقية)، OPS-T-06 BLOCKED BY HARDWARE/FIELD، INT-T-04 مصفوفة جاهزية G1 + سجل تغييرات (G1-10 بشري لم يُجرَ)، INT-T-05 فجوة NFR-008 عولجت، INT-T-06 تحقق استيفاء كامل. **لا إغلاق رسمي، لا تغيير على 26/50 أو Ops 2/6 أو Integration 3/6 أو أي بوابة.** التقرير الموحد: `docs/reports/software-completion/OPS-INT-FINAL-SOFTWARE-COMPLETION-REPORT.md`.
+| 2026-11-22 | `ops`/`integration` | **جولة إغلاق فجوات نهائية**: OPS-T-04 تدقيق أمني (HMAC تلاعب + تنبيه حقيقي + جدولة قابلة للنشر؛ 10/10 PASS مرتين)، OPS-T-05 أُغلقت فجوته البرمجية الوحيدة (مراقبة دورية + لوحة + تنبيه حقيقي مُختبَر فشل/تعافي؛ 13/13 PASS مرتين)، مراجعة INT-T-04 (تثبيت G1-10 BLOCKED بلا تغيير)، INT-T-05 (فصل صريح قبول الإعداد عن قبول تنفيذ G2)، INT-T-06 (توصية إغلاق موثّقة لمراجعة المالك). **لا إغلاق رسمي، لا تغيير على 26/50 أو Ops 2/6 أو Integration 3/6 أو أي بوابة.** التقرير التكميلي: `docs/reports/software-completion/OPS-INT-FINAL-GAP-CLOSURE-REPORT.md`. |
+| 2026-11-22 | `integration` | **إغلاق INT-T-06** بموافقة مالك صريحة — `DEFINITION OF DONE ACCEPTED`؛ G1 تبقى BLOCKED. العدّاد **27/50 (54%)** · Integration **4/6**. الإغلاق: `docs/reports/integration/INT-T-06-CLOSURE-REPORT.md`. |
+| 2026-11-22 | `integration` | **تدقيق قبول INT-T-05** بطلب مالك: نص البطاقة يشترط نجاح السيناريوهات فعلياً ضمن معيار قبولها ويعتمد على جاهزية staging/عتاد — بخلاف T-01/T-02/T-03 التي كتبت قبولها على نطاق مسودة فقط. **لا تُغلق مستقلة عن G2 دون قرار مالك رسمي بتعديل النطاق في مرجع المتطلبات.** لم تُغلق. العدّاد بلا تغيير. التقرير: `docs/reports/integration/INT-T-05-ACCEPTANCE-AUDIT.md`. |
+| 2026-11-22 | `security_backEnd` | مراجعة مستقلة لتقرير استكمال Backend (Cursor، T-05…T-13): بناء وانحدار مُعاد تشغيله مستقلاً ومطابق تماماً (134/134 وحدة؛ 189 Passed/2 Failed تكامل — الفشلان بيئة وسيط لا عطل حقيقي)؛ لا أسرار/لا `[x]`/لا تفعيل إنتاجي/لا commit من الجولة. **تدقيق قبول + إغلاق BE-T-08** (أدلة اختبار فعلية، لا علاقة بـG1) **وBE-T-11** (أُثبت تشغيل API فعلياً على `ops/staging` المحلي بعد بناء ناقص من Cursor) بموافقة مالك صريحة. T-05/T-06/T-07 تبقى بانتظار G1 صراحةً في نص بطاقاتها؛ T-12 يحتاج اختبار staging + قرار سياسة D-06؛ T-13 سقالة فقط بانتظار D-03؛ T-10 PARTIAL حقيقي. العدّاد **29/50 (58%)** · Backend **7/13**. تقارير الإغلاق: `docs/reports/backend/BE-T-08-CLOSURE-REPORT.md` · `BE-T-11-CLOSURE-REPORT.md`. |
 
 ## التالي على مستوى النظام
 
-1. موافقة **`APPROVE TASK CLOSURE: OPS-T-03`** و/أو تفويض **`START TASK: INT-T-04`** — لا بدء OPS-T-04 تلقائياً.  
-2. G0=`NOT CLOSED` · G1=`BLOCKED` · لا أوامر/حوادث إنتاج قبل اعتماد G1.  
-3. Flutter: عميل مكتمل برمجياً؛ فجوات S1/`healthCode`/حراس Mobile موثّقة في المتبقي — **ليست جاهزية إنتاج**.
+1. موافقة **`APPROVE TASK CLOSURE: OPS-T-03`** و/أو تفويض **`START TASK: INT-T-04`** (بانتظار `G1-10`) — لا بدء تلقائي.
+2. G0=`NOT CLOSED` · G1=`BLOCKED` · لا أوامر/حوادث إنتاج قبل اعتماد G1.
+3. `INT-T-05` تحتاج قرار مالك صريحاً إن أُريد تضييق نطاق قبولها إلى "إعداد المصفوفة" فقط (مستقلة عن G2)؛ بلا هذا القرار تبقى مرتبطة بتنفيذ G2.
+4. Flutter: عميل مكتمل برمجياً؛ فجوات S1/`healthCode`/حراس Mobile موثّقة في المتبقي — **ليست جاهزية إنتاج**.
 
 ## قواعد المزامنة
 
@@ -95,4 +101,4 @@
 3. حدّث `*-context.md` إن تغيّر المانع أو الهوية أو التبعية — لا تكرر السجل الزمني هناك.
 4. علّم `[x]` في `*-development-tasks.md` فقط بعد القبول وتعريف الإنجاز.
 
-**حدود الدليل:** عدّ المهام المكتملة على مستوى T-xx = 5/13 للباك، و8/8 للموبايل، و8/8 للويب، و**3/6 للتكامل بعد INT-T-01+INT-T-02+INT-T-03**، و**2/6 للتشغيل بعد OPS-T-01+OPS-T-02** (المجموع **26/50**). مسودات MQTT/D-09/HTTP ومكدس Compose وعزل البيئات لا تغلق G1 ولا تفعّل MQTT الإنتاجي. قوالب staging/prod ≠ نشر فعلي. مخططات استجابة OpenAPI ليست مكتملة لجميع DTOs. T-05 لم تُبدأ رسمياً كمسار أوامر في الباك؛ T-06…T-08 في الباك تنفيذ اختباري بلا `[x]`؛ G1 وFCM الإنتاجي غير منجزين. تشغيل تطبيق الموبايل على جهاز/محاكٍ وiOS مؤجّلان وليسا ضمن دليل الإغلاق. تحقق ACK الحي لأوامر الويب **BLOCKED**. نقل ملكية حي لسجل ويب T-05 **NOT VERIFIED**. تسليم FCM الحي لتنبيه الويب T-07 **NOT VERIFIED / BLOCKED**. CSRF/Origin/CORS الحي وتعطيل الحساب الحي والمتصفح التفاعلي ضد Backend حقيقي **NOT VERIFIED / BLOCKED**. إغلاق بطاقات الويب 8/8 لا يعني جاهزية إنتاج 100%.
+**حدود الدليل:** عدّ المهام المكتملة على مستوى T-xx = **7/13 للباك بعد BE-T-08+BE-T-11**، و8/8 للموبايل، و8/8 للويب، و**4/6 للتكامل بعد INT-T-01+INT-T-02+INT-T-03+INT-T-06**، و**2/6 للتشغيل بعد OPS-T-01+OPS-T-02** (المجموع **29/50، 58%**). `INT-T-05` تبقى مفتوحة ومرتبطة بتنفيذ `G2` — انظر `docs/reports/integration/INT-T-05-ACCEPTANCE-AUDIT.md`. مسودات MQTT/D-09/HTTP ومكدس Compose وعزل البيئات لا تغلق G1 ولا تفعّل MQTT الإنتاجي. قوالب staging/prod ≠ نشر فعلي. مخططات استجابة OpenAPI ليست مكتملة لجميع DTOs. T-05 لم تُبدأ رسمياً كمسار أوامر في الباك؛ T-06/T-07 في الباك تنفيذ اختباري بلا `[x]` (T-08 مغلقة)؛ G1 وFCM الإنتاجي غير منجزين. تشغيل تطبيق الموبايل على جهاز/محاكٍ وiOS مؤجّلان وليسا ضمن دليل الإغلاق. تحقق ACK الحي لأوامر الويب **BLOCKED**. نقل ملكية حي لسجل ويب T-05 **NOT VERIFIED**. تسليم FCM الحي لتنبيه الويب T-07 **NOT VERIFIED / BLOCKED**. CSRF/Origin/CORS الحي وتعطيل الحساب الحي والمتصفح التفاعلي ضد Backend حقيقي **NOT VERIFIED / BLOCKED**. إغلاق بطاقات الويب 8/8 لا يعني جاهزية إنتاج 100%.
