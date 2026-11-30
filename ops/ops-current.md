@@ -1,6 +1,6 @@
 # المهمة الحالية — التشغيل والبيئات
 
-status: implementation_complete_external_validation_pending — awaiting APPROVE TASK CLOSURE: OPS-T-03
+status: closed — APPROVE TASK CLOSURE: OPS-T-03 (2026-11-30) — DEP-OPS-03 (HTTPS حي عام) خارجي معلّق
 task: نشر الخدمات والصحة (OPS-02 / OPS-04 / OPS-05)
 srs: خطة OPS-02…05
 parent: T-03 / deploy & health
@@ -29,18 +29,18 @@ worktree: C:/Users/Osama/Desktop/SmartSecurity/ops
 
 - [x] `Test-OpsT03.ps1` PASS (config/network/https-checklist/secrets)
 - [x] Local Runtime: live/ready عبر HTTPS مختبر، restart، volume بعد `down` بلا `-v`
-- [ ] `APPROVE TASK CLOSURE: OPS-T-03` — معلّق؛ المالك لم يوافق على الإغلاق
-- الحكم: **IMPLEMENTATION COMPLETE — EXTERNAL VALIDATION PENDING**
-- **SOFTWARE COMPLETE ≠ STAGING VALIDATED**
+- [x] `APPROVE TASK CLOSURE: OPS-T-03` — وافق المالك صراحة 2026-11-30
+- الحكم: **OPS-T-03 CLOSED — DEP-OPS-03 (HTTPS حي عام) يبقى خارجياً معلّقاً بقرار مالك**
+- **SOFTWARE COMPLETE ≠ STAGING VALIDATED** — لا ادّعاء بنشر VPS فعلي أو HTTPS حي حقيقي
 
 ## ثوابت
 
 G0=`NOT CLOSED` · G1=`BLOCKED` · G2=`NOT CLOSED` · MQTT Production=`DISABLED`  
-Official **26/50** · Ops **2/6** حتى موافقة الإغلاق.
+Official **30/50 (60%)** · Ops **3/6** بعد إغلاق OPS-T-03 (2026-11-30).
 
-## التالي بعد الإغلاق فقط
+## التالي
 
-- OPS-T-04 و/أو INT-T-04 بتفويض START — **لا بدء تلقائي**.
+- OPS-T-04 و/أو OPS-T-05 (كلاهما تنفيذ برمجي كامل بانتظار `APPROVE TASK CLOSURE` مستقلة) و/أو INT-T-04 — بتفويض START صريح لكل بطاقة. **لا بدء تلقائي**.
 
 ## استكمال برمجي 2026-11-22 (تفويض Autonomous Sequential Ops/Integration)
 

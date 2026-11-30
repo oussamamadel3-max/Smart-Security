@@ -7,7 +7,7 @@ worktree: C:/Users/Osama/Desktop/SmartSecurity/security_backEnd
 
 - **BE-T-08** و **BE-T-11** مغلقتان بموافقة مالك صريحة `APPROVE TASK CLOSURE: BE-T-08` و`BE-T-11`.
 - التقارير: [`BE-T-08-CLOSURE-REPORT.md`](../docs/reports/backend/BE-T-08-CLOSURE-REPORT.md) · [`BE-T-11-CLOSURE-REPORT.md`](../docs/reports/backend/BE-T-11-CLOSURE-REPORT.md)
-- **العدّاد: Backend 7/13 · النظام 29/50 (58%)**
+- **العدّاد: Backend 7/13 (بلا تغيير) · النظام 30/50 (60%) بعد إغلاق `OPS-T-03` في 2026-11-30**
 
 ## الحالة الحالية لكل بطاقة بعد هذا الإغلاق
 

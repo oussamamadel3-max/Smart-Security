@@ -1,6 +1,6 @@
 # تقدّم المشروع — التشغيل والبيئات (`ops`)
 
-آخر تحديث: 2026-11-22  
+آخر تحديث: 2026-11-30 (إغلاق OPS-T-03)  
 السياق: [`ops-context.md`](./ops-context.md) · العام: [`../system-progress.md`](../system-progress.md)
 
 ## مؤشرات
@@ -8,16 +8,17 @@
 | المؤشر | القيمة |
 |--------|--------|
 | المهام الكلية | 6 (T-01…T-06) |
-| مكتملة | **2** — **بلا تغيير حتى موافقة OPS-T-03** |
-| جارية | **OPS-T-03** برمجي مكتمل — EXTERNAL VALIDATION PENDING |
-| معلّقة | 4 (بما فيها T-03 حتى الإغلاق) |
-| النسبة | **~33%** (2/6) — العداد الرسمي ثابت |
+| مكتملة | **3** — بعد إغلاق OPS-T-03 (2026-11-30) |
+| جارية | لا شيء — بانتظار تفويض START لـ OPS-T-04/T-05 |
+| معلّقة | 3 (T-04/T-05 تنفيذ برمجي بانتظار موافقة إغلاق منفصلة؛ T-06 BLOCKED) |
+| النسبة | **50%** (3/6) |
 
 ## التركيز الحالي
 
-- جارية: **OPS-T-03** — قوالب Staging + probes + تحقق محلي؛ HTTPS حي معلّق
+- **OPS-T-03 مغلقة** (2026-11-30) — قوالب Staging + probes + تحقق محلي؛ HTTPS حي يبقى مؤجَّلاً على `DEP-OPS-03`
+- التالية: OPS-T-04 و/أو OPS-T-05 بتفويض START صريح — لا بدء تلقائي
 - ورقة العمل: [`ops-current.md`](./ops-current.md)
-- التقرير: [`../docs/reports/ops/OPS-T-03-report.md`](../docs/reports/ops/OPS-T-03-report.md) · التكميلي: [`../docs/reports/ops/OPS-T-03-supplement-report.md`](../docs/reports/ops/OPS-T-03-supplement-report.md)
+- التقرير: [`../docs/reports/ops/OPS-T-03-report.md`](../docs/reports/ops/OPS-T-03-report.md) · التكميلي: [`../docs/reports/ops/OPS-T-03-supplement-report.md`](../docs/reports/ops/OPS-T-03-supplement-report.md) · الإغلاق: [`../docs/reports/ops/OPS-T-03-CLOSURE-REPORT.md`](../docs/reports/ops/OPS-T-03-CLOSURE-REPORT.md)
 
 ## سجل التقدّم
 
@@ -26,6 +27,7 @@
 | 2026-11-22 | T-01 | **إغلاق OPS-T-01** |
 | 2026-11-22 | T-02 | **إغلاق OPS-T-02** — Ops **2/6** · النظام **26/50** |
 | 2026-11-22 | T-03 | تنفيذ قوالب staging + live/ready + Test-OpsT03؛ HTTPS حي NOT VERIFIED. **2/6 و26/50 ثابتان**. |
+| 2026-11-30 | T-03 | **إغلاق OPS-T-03** بموافقة مالك صريحة — `DEP-OPS-03` (HTTPS حي عام) خارجي معلّق بقرار مسجَّل. Ops **3/6** · النظام **30/50 (60%)**. الإغلاق: `docs/reports/ops/OPS-T-03-CLOSURE-REPORT.md`. |
 
 ## عوائق
 
@@ -36,7 +38,8 @@
 ## نقطة التحقق التالية
 
 - [x] بدء OPS-T-03 بتفويض START
-- [ ] `APPROVE TASK CLOSURE: OPS-T-03`
+- [x] `APPROVE TASK CLOSURE: OPS-T-03` — 2026-11-30
+- [ ] `START TASK` + `APPROVE TASK CLOSURE` منفصلتان لـ OPS-T-04 وOPS-T-05
 
 ## استكمال برمجي 2026-11-22 (تفويض Autonomous Sequential)
 
