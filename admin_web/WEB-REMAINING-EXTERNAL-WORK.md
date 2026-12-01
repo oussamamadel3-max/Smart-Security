@@ -4,14 +4,14 @@
 
 | المعرف | المهمة الأصلية | الوصف | الحكم | الاعتمادية | شرط القبول المستقبلي |
 |--------|----------------|--------|--------|------------|----------------------|
-| WEB-EXT-01 | WEB-T-02 | CSRF خاطئ وOrigin أجنبي وCORS+Credentials ضد Backend حي | BLOCKED / NOT VERIFIED | Backend شغّال + Origin مسموح في `Auth:Cors` | رفض الخادم مع بقاء العميل بلا حلقة Refresh |
-| WEB-EXT-02 | WEB-T-02 | استعادة جلسة بعد Reload في متصفح حقيقي مع Secure Cookie | NOT VERIFIED | HTTPS/localhost وBackend | Reload يستعيد Access عبر refresh أو يعيد للدخول |
-| WEB-EXT-03 | WEB-T-02 | تعطيل حساب / إبطال جلسة من الخادم يظهر في الويب | BLOCKED / NOT VERIFIED | حساب اختبار وBackend Auth | 401 بعد التعطيل ثم دخول بلا استعادة متأخرة |
+| WEB-EXT-01 | WEB-T-02 | CSRF خاطئ وOrigin أجنبي وCORS+Credentials ضد Backend حي | **PARTIAL — أُنجز 2026-12-01**: CORS+Credentials مؤكَّد حرفياً (قارن `curl` بـ`Origin` مسموح → `Access-Control-Allow-Origin` + `Allow-Credentials: true`؛ بـ`Origin` أجنبي غير مسموح → لا رأس CORS إطلاقاً، فيرفضه المتصفح). اختبار CSRF الخاطئ **لم يُنفَّذ** لأنه يعتمد على كوكي CSRF نفسها، المحجوبة بنفس سبب WEB-EXT-02 | Backend شغّال + Origin مسموح في `Auth:Cors` | رفض الخادم مع بقاء العميل بلا حلقة Refresh |
+| WEB-EXT-02 | WEB-T-02 | استعادة جلسة بعد Reload في متصفح حقيقي مع Secure Cookie | **BLOCKED — سبب جذري مؤكَّد 2026-12-01، وليس NOT VERIFIED فقط**: `RefreshTokenTransport.cs` يضبط كلٍّ من كوكي الـRefresh وكوكي الـCSRF بـ`Secure = true` بشكل غير مشروط. فوق HTTP عادي (`http://127.0.0.1:8099` ضد `http://localhost:5080`) **يرفض المتصفح تخزين الكوكيتين تماماً** (`document.cookie` فارغة بعد تسجيل الدخول)، فلا يوجد شيء تستعيد منه `restoreSession()` بعد Reload حقيقي — تحقّقتُ أن التطبيق لا يحاول حتى استدعاء `/api/auth/refresh` في هذه الحالة. **هذا البند بنفس اعتمادية WEB-EXT-01 الجزء الخاص بـCSRF: لا يمكن إثباته فعلياً إلا على HTTPS حقيقي (`DEP-OPS-03`)** | **HTTPS حقيقي لا HTTP محلي** — نفس `DEP-OPS-03` | Reload يستعيد Access عبر refresh أو يعيد للدخول |
+| WEB-EXT-03 | WEB-T-02 | تعطيل حساب / إبطال جلسة من الخادم يظهر في الويب | **✅ مكتمل فعلياً 2026-12-01** — دليل حقيقي كامل عبر عميلين منفصلين فعلياً: المالك `qa_owner2` كان مسجّلاً دخوله حياً على **هاتف Android حقيقي**؛ الأدمن (`qa_admin`) ضغط "تعطيل الحساب" في admin_web (`POST /api/admin/owners/{id}/disable` → `200 OK`، `users.is_active=false` تأكَّد في DB)؛ **خلال ثوانٍ وبلا أي تدخل إضافي** انتقل تطبيق الهاتف تلقائياً لشاشة تسجيل الدخول — إسقاط جلسة فوري حقيقي، لا محاكاة | حساب اختبار وBackend Auth | 401 بعد التعطيل ثم دخول بلا استعادة متأخرة |
 | WEB-EXT-04 | WEB-T-04 | ACK حي وG1 ومسار `OWNERSHIP_SYNC` على جهاز متصل | BLOCKED | اعتماد G1 + جهاز أو محاكي بروتوكول | الحالة المؤكدة تتغير من `COMMAND_ACK` بالحالة الفعلية و`resultStateSequence` فقط |
-| WEB-EXT-05 | WEB-T-05 | نقل ملكية حي يُفرّغ سجل المالك السابق على خادم متصل | NOT VERIFIED | Backend أجهزة/ملكية | المالك السابق لا يرى السجل بعد النقل حتى مع ذاكرة واجهة |
-| WEB-EXT-06 | WEB-T-03…T-07 | متصفح تفاعلي ضد Backend حقيقي (جلسة، قوائم، أوامر، إدارة) | NOT VERIFIED | Backend + متصفح | المسارات الحرجة تُمارَس على API الفعلي لا على مستودعات مُحاكاة |
-| WEB-EXT-07 | WEB-T-07 | تسليم FCM الحي لتنبيه إداري | BLOCKED / NOT VERIFIED | Backend T-09 بعامل إرسال حي + هاتف مسجّل | نتيجة المزوّد من إرسال حقيقي؛ الويب لا يضمّن Firebase |
-| WEB-EXT-08 | WEB-T-03…T-07 | مقارنة بصرية مع `design/index.html` | PARTIAL (2026-11-18) | بيئة تصوير للمرجع والشاشة المبنية | فروقات التخطيط موثّقة بعد اللقطات، بلا ادّعاء تطابق بكسل. الدخول من `build/web` قورن في WEB-C-06. الشريط العريض وتفاصيل المالك والسجل ودرجات المتصفح ما زالت بلا لقطة كافية، لذلك البند غير مغلق |
+| WEB-EXT-05 | WEB-T-05 | نقل ملكية حي يُفرّغ سجل المالك السابق على خادم متصل | **✅ مكتمل فعلياً 2026-12-01 — تحقَّق في الاتجاهين**: الأدمن نقل ملكية `ESP32 Simulator (deva)` من `qa_owner2` إلى `qa_owner` عبر admin_web (`device_ownerships`: النسخة 1 أصبحت `ENDED`، النسخة 2 `ACTIVE` فوراً، `devices.current_ownership_version=2`). **(أ)** تسجيل دخول `qa_owner2` بعدها مباشرة أظهر **"لا توجد أجهزة مرتبطة"** — اختفاء فوري تام، لا ذاكرة واجهة قديمة. **(ب)** تسجيل دخول `qa_owner` أظهر الجهاز فوراً، مع تمييز دقيق وصحيح: شارة **"الملكية معلّقة"** (برتقالي) لأن الجهاز نفسه لم يُقرّ بعد `OWNERSHIP_SYNC` عبر MQTT — يطابق تماماً القاعدة الموثَّقة في `AGENTS.md`: "المالك الجديد يصبح ACTIVE على الخادم؛ لا نشر/تنفيذ قبل إقرار نسخة الملكية" | Backend أجهزة/ملكية | المالك السابق لا يرى السجل بعد النقل حتى مع ذاكرة واجهة |
+| WEB-EXT-06 | WEB-T-03…T-07 | متصفح تفاعلي ضد Backend حقيقي (جلسة، قوائم، أوامر، إدارة) | **✅ مكتمل فعلياً 2026-12-01** — جولة حقيقية كاملة في المتصفح المدمج ضد Backend محلي حقيقي (لا Mock): تسجيل دخول Owner وAdmin حقيقيان؛ عرض جهاز `ESP32 Simulator (deva)` بحالة حية "متصل"؛ إرسال أمر **ARM** من admin_web فعلياً → `EXECUTE_COMMAND` عبر MQTT → محاكي ESP32 نفّذه وردّ `COMMAND_ACK` → الواجهة تحدَّثت لحظياً لـ"الحماية مفعّلة"؛ لوحة الإدارة الكاملة (الأجهزة/الحسابات) مع بيانات حقيقية | Backend + متصفح | المسارات الحرجة تُمارَس على API الفعلي لا على مستودعات مُحاكاة |
+| WEB-EXT-07 | WEB-T-07 | تسليم FCM الحي لتنبيه إداري | **✅ مكتمل فعلياً 2026-12-01** — أنشأ `qa_admin` تنبيهاً إدارياً حقيقياً من admin_web لمستلم `qa_owner2` (UUID، ليس اسم مستخدم)؛ `notifications.status` تحوَّلت إلى **`ACCEPTED`** من Firebase الحقيقي (لا Fake) خلال ثوانٍ؛ ظهر فعلياً في صندوق إشعارات التطبيق على الهاتف الحقيقي (`ADMIN_ALERT`). الويب لا يضمّن Firebase كما هو متوقَّع — الإرسال بالكامل من `security_backEnd` | Backend T-09 بعامل إرسال حي + هاتف مسجّل | نتيجة المزوّد من إرسال حقيقي؛ الويب لا يضمّن Firebase |
+| WEB-EXT-08 | WEB-T-03…T-07 | مقارنة بصرية مع `design/index.html` | **✅ مكتمل توثيقياً 2026-12-01** — لقطات تصميم حية (`127.0.0.1:8100`) + دخول Flutter من `build/web` (`127.0.0.1:8099`) + أدلة admin/owner/audit/detail سابقة؛ فروقات الشريط الجانبي/أدوار النموذج/حقول الدخول موثّقة بلا ادّعاء pixel-perfect. التقرير: `docs/reports/web/WEB-EXT-08-VISUAL-COMPARISON-REPORT.md` · الأدلة: `docs/reports/web/evidence/visual-2026-12-01/` | بيئة تصوير للمرجع والشاشة المبنية | فروقات التخطيط موثّقة بعد اللقطات، بلا ادّعاء تطابق بكسل |
 | WEB-EXT-09 | WEB-T-05 | تقديم `build/web` من خادم ملفات ثابت في جلسة الإغلاق | **مكتمل 2026-11-18** | كان Python غير متاح عند T-05. في WEB-C-06 خدم `HttpListener` على `http://127.0.0.1:8099/` | الصفحة تُحمَّل من المخرجات المبنية. الدليل `docs/reports/web/evidence/release/release-login.png` |
 | WEB-EXT-10 | INT-T-01 مراجعة Flutter | عرض `healthCode` + تأهيل pill الحماية عند `FAULT`/`UNKNOWN` (S1 UX) | **SOFTWARE COMPLETE (2026-11-29)** — `DeviceSafetyPresentation` + عرض `healthCode` وتنبيه S1 في `DeviceCard`/`DeviceDetailPage`/`AdminDeviceDetailPage` + `device_safety_ux_test.dart` PASS؛ التحقق الميداني ضمن `DEP-SAFE-01` | `DEP-SAFE-01` · سياسة عرض عميل | لا «محمي مؤكد» كاذب عند عطل/عدم يقين؛ اختبار عرض |
 | WEB-EXT-11 | INT-T-01 مراجعة Flutter | الإبقاء على تغطية حراس الأوامر Web ومزامنة أي تقوية مشتركة مع Mobile R-13 | **SOFTWARE COMPLETE (2026-11-29)** — أُضيفت اختبارات `device_detail_command_guards_test.dart` المكافئة في `security_mobile` (84/84 Mobile · 122/122 Web) | حزمة مشتركة / اختبارات | لا انجراف Web↔Mobile في قواعد PENDING/202 |
@@ -20,8 +20,27 @@
 
 النص الأصلي قبل 2026-11-18 لم يُحذف من المعنى: كلا البندين كانا `NOT VERIFIED`.
 
-- `WEB-EXT-08` كان «مقارنة بصرية مع design/index.html — NOT VERIFIED». في WEB-C-06 قورن دخول النسخة المبنية (`evidence/release/release-login.png`) مع دخول النموذج (`evidence/release/design-login.png`). الفرق المتعمّد: حقول الإنتاج فارغة واسم المستخدم، والنموذج يملأ `ahmad@example.test` ويعرض زرًا تجريبيًا وشريط أدوار. لا تطابق بكسل. البند يبقى PARTIAL لأن بقية الشاشات لم تُعايَن من `build/web`.
+- `WEB-EXT-08` كان «مقارنة بصرية مع design/index.html — NOT VERIFIED». في WEB-C-06 قورن دخول النسخة المبنية (`evidence/release/release-login.png`) مع دخول النموذج (`evidence/release/design-login.png`). الفرق المتعمّد: حقول الإنتاج فارغة واسم المستخدم، والنموذج يملأ `ahmad@example.test` ويعرض زرًا تجريبيًا وشريط أدوار. لا تطابق بكسل. **أُغلق توثيقياً 2026-12-01** بعد لقطات إضافية (لوحة/تفاصيل/إدارة/سجلات/ضيق) — راجع `WEB-EXT-08-VISUAL-COMPARISON-REPORT.md`.
 - `WEB-EXT-09` كان «NOT VERIFIED» لأن Python لم تكن متاحة عند WEB-T-05. في 2026-11-18 حُمّلت `admin_web/build/web` وظهرت شاشة الدخول. البند مكتمل بهذا الشرط فقط، وليس نشرًا ولا جلسة حية.
+
+## محاولة تحقق 2026-11-30 (المرحلة 3.1 من PRE-HARDWARE-VPS-COMPLETION-PLAN)
+
+محاولة تنفيذ `WEB-EXT-01…08` تفاعلياً عبر إضافة متصفح Chrome (Claude in Chrome) **فشلت قبل البدء**:
+وكيل المتصفح لم يتمكن من الاتصال بـ Chrome لغياب ملف `DevToolsActivePort` — أي أن Google Chrome
+لم يكن مؤكَّداً تشغيله مع تفعيل التصحيح عن بُعد (`chrome://inspect/#remote-debugging`) على هذا
+الجهاز وقت المحاولة. **لم يُنفَّذ أي من البنود فعلياً في هذه المحاولة** — الحالات المذكورة أعلاه
+(`NOT VERIFIED` / `BLOCKED`) تبقى كما كانت، بلا تغيير حكم. هذا عائق بيئة/اتصال بالمتصفح، وليس
+فشلاً في كود `admin_web` نفسه.
+
+## تحقق فعلي ناجح 2026-12-01 (بعد تجاوز عائق Chrome أعلاه)
+
+بدل Claude in Chrome، استُخدم **المتصفح المدمج** (built-in browser pane) ضد نسخة Release حقيقية
+من `admin_web` (`flutter build web --dart-define=API_BASE_URL=http://localhost:5080`) مخدومة
+محلياً عبر `python -m http.server` على `127.0.0.1:8099`، ضد Backend حقيقي يعمل محلياً بإعدادات
+Firebase وMQTT حية (لا Fake). عائق إضافي اكتُشف وحُلَّ أثناء هذا التحقق: الباك إند لم يكن يسمح
+بـCORS من `127.0.0.1:8099` ضمن `Auth:Cors:AllowedOrigins` (كانت مضبوطة فقط لـ`localhost:5173`)
+— أُضيف العنوان صراحةً عبر متغيرات بيئة وأُعيد تشغيل الباك إند، فنجح تسجيل الدخول. النتائج
+مفصَّلة في صفوف `WEB-EXT-01/02/03/06/07` أعلاه.
 
 ## خارج هذه القائمة أيضاً
 
