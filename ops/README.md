@@ -51,6 +51,27 @@ API الافتراضي يستخدم `localhost:5432`. للتطوير ضد حاو
   `Mqtt:Inbound:Enabled=false`, `Mqtt:Outbound:LivePublishEnabled=false`, `Mqtt:Outbox:Enabled=false`, `UseTls=false`
 - لا تُشغَّل Migrations مدمِّرة ضد بيانات مشتركة. طبّق EF على قاعدة التطوير المعزولة فقط عند الحاجة بموافقة منفصلة.
 
+### تفعيل MQTT محلي حي للاختبار (مؤقت، عبر User Secrets فقط)
+
+لاختبار مسارات الأوامر/ACK/الحوادث ضد Mosquitto الحقيقي محلياً (لا إنتاج، لا VPS) — لا تُعدَّل `appsettings.json`:
+
+```powershell
+cd ../security_backEnd/API
+dotnet user-secrets set "Mqtt:Inbound:Enabled" "true"
+dotnet user-secrets set "Mqtt:Inbound:Host" "127.0.0.1"
+dotnet user-secrets set "Mqtt:Inbound:Port" "1883"
+dotnet user-secrets set "Mqtt:Inbound:Username" "srv"
+dotnet user-secrets set "Mqtt:Inbound:Password" "<MQTT_SRV_PASSWORD>"
+dotnet user-secrets set "Mqtt:Outbound:LivePublishEnabled" "true"
+dotnet user-secrets set "Mqtt:Outbound:Host" "127.0.0.1"
+dotnet user-secrets set "Mqtt:Outbound:Port" "1883"
+dotnet user-secrets set "Mqtt:Outbound:Username" "srv"
+dotnet user-secrets set "Mqtt:Outbound:Password" "<MQTT_SRV_PASSWORD>"
+dotnet user-secrets set "Mqtt:Outbox:Enabled" "true"
+```
+
+شغّل `API.IntegrationTests --filter "FullyQualifiedName~LiveMqtt"` بعد إيقاف أي `dotnet run` حيّ لنفس الحل (وإلا فشل البناء بقفل DLLs — `MSB3027`). التفاصيل والنتائج الكاملة: [`docs/reports/ops/LOCAL-LIVE-MQTT-AND-CLIENTS-VERIFICATION-2026-12-02.md`](../docs/reports/ops/LOCAL-LIVE-MQTT-AND-CLIENTS-VERIFICATION-2026-12-02.md).
+
 ## التحقق اليدوي السريع
 
 ```powershell
@@ -102,6 +123,7 @@ docker compose --env-file .env down -v
 | Mosquitto unhealthy | تأكد من وجود `mosquitto/passwd` و`tls/server/*.crt` عبر Bootstrap |
 | ACL allow بالخطأ | لا تستخدم وسيطاً anonymously؛ راجع `mosquitto/acl` |
 | Backend لا يتصل | تحقق من المنفذ 5433 وUser Secrets وليس `appsettings` الإنتاجي |
+| `Test-AclMatrix.ps1` فشل في `deva_receives_own_command` فقط | تذبذب توقيت معروف تحت حمل عالٍ (`Start-Sleep -Seconds 4` ثابتة لا تضمن اكتمال اشتراك المشترك قبل النشر) — أعد التشغيل بمعزل عن أحمال أخرى (Gradle/dotnet test/Backend)؛ إن استمر الفشل بمعزل فهو عطل حقيقي. التفاصيل: `docs/reports/ops/LOCAL-LIVE-MQTT-AND-CLIENTS-VERIFICATION-2026-12-02.md` |
 
 ## OPS-T-02 — عزل البيئات والأسرار
 
