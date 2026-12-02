@@ -3,10 +3,10 @@
 | الحقل | القيمة |
 |--------|--------|
 | المهمة | `INT-T-04` / `T-04` |
-| التاريخ | 2026-11-22 |
+| التاريخ | 2026-11-22 (أصل التحضير) · تحديث انحدار **2026-12-02** |
 | الحكم | **SOFTWARE/DOCUMENTATION PREPARATION COMPLETE — TRIPARTITE REVIEW (G1-10) NOT CONDUCTED — G1 REMAINS BLOCKED** |
-| إغلاق رسمي | **لا** |
-| العدّاد | لا تغيير — Integration 3/6 |
+| إغلاق رسمي | **لا** — بعد `APPROVE TASK CLOSURE: INT-T-04` أُجريت إعادة تحقق ورفض الإغلاق (`INT-T-04-CLOSURE-REVALIDATION.md`) |
+| العدّاد | لا تغيير — Integration **4/6** (INT-T-04 تبقى مفتوحة) |
 | البوابات | G1 = **BLOCKED** (بلا تغيير) |
 
 ---
@@ -69,6 +69,33 @@ dotnet test Application.Tests/Application.Tests.csproj --filter "FullyQualifiedN
 - **كل الاختبارات الميدانية/العتادية تبقى `NOT VERIFIED`** — لم يُشغَّل أي اختبار على عتاد `security_esp` فعلي أو موقع ميداني.
 - لم تُعتمد أي من القرارات الثمانية لـ`G1` من جديد ولم تُعاد فتحها.
 - `G1` نفسها تبقى `BLOCKED` بلا أي تغيير على حكمها في `docs/gates/G1-decision.md`.
+
+## 9.2 إعادة تشغيل انحدار توافق العقد — 2026-12-02 (START TASK)
+
+بأمر المالك `start` ثم `اكمل` — إعادة تشغيل اختبارات التوافق البرمجية فقط. **لا محضر ثلاثي. لا اعتماد G1. لا إغلاق INT-T-04.**
+
+```text
+# Backend — security_backEnd
+dotnet test Application.Tests/Application.Tests.csproj --filter "FullyQualifiedName~MqttDraftV1SchemaTests|FullyQualifiedName~HttpOpenApiDraftTests|FullyQualifiedName~OwnerDeviceCommandAcceptanceRulesTests|FullyQualifiedName~OwnerDeviceCommandRulesTests"
+# Passed: 79, Failed: 0, Skipped: 0
+
+# Mobile — security_mobile
+flutter test test/features/devices/device_command_entity_test.dart test/features/devices/command_poll_policy_test.dart
+# All tests passed! (5)
+
+# Web — admin_web
+flutter test test/features/devices/device_detail_command_guards_test.dart
+# All tests passed! (6)
+```
+
+| مجموعة | النتيجة | الحكم |
+|--------|---------|--------|
+| Backend contract filters | 79 PASS | `VERIFIED` (وحدة/ذاكرة ضد مسودة العقد) |
+| Mobile command guards | 5 PASS | `VERIFIED` (عميل فقط؛ ليس توافق جهاز) |
+| Web command guards | 6 PASS | `VERIFIED` (عميل فقط؛ ليس توافق جهاز) |
+| Live broker / ESP32 / G1-10 | لم يُشغَّل | `BLOCKED` / `NOT VERIFIED` |
+
+**الحكم بعد هذه الجولة:** `NOT READY TO CLOSE` · `G1` = **BLOCKED** · `G1-10` = **BLOCKED** · العدّاد بلا تغيير (Integration 4/6 · النظام كما هو).
 
 ## 9. الدرس الهندسي المستفاد
 

@@ -1,6 +1,14 @@
 # Operational retention (BE-T-12) — D-06 alignment
 
-Status: **SOFTWARE IMPLEMENTED** — default **disabled**; SRS one-month principle encoded as 30 days in `OperationalRetentionOptions` pending owner operational sign-off on D-06.
+**آخر تحديث:** 2026-12-02  
+**مدة الاحتفاظ التشغيلي للخادم:** **`OWNER APPROVED — 30 DAYS`** (موافقة مالك صريحة: اعتماد مبدأ SRS «شهراً» كما هو مُرمَّز في الخيارات).
+
+| الحقل | القيمة |
+|--------|--------|
+| الحكم على المدة | **معتمدة** — 30 يوماً تقويمياً للصفوف التشغيلية المستهدفة |
+| تفعيل العامل | يبقى **`Enabled: false`** افتراضياً حتى تفويض تشغيل صريح لكل بيئة (staging/prod) |
+| إغلاق بطاقة BE-T-12 | **مغلقة 2026-12-02** بموافقة `APPROVE TASK CLOSURE: BE-T-12` — انظر `docs/reports/backend/BE-T-12-CLOSURE-REPORT.md` |
+| ليس | تخزين بارد إلزامي · حذف أجهزة/ملكيات/حسابات · مدة طابور ESP المحلي (نطاق جهاز في `HARDWARE-DECISIONS`) |
 
 ## Scope
 
@@ -19,4 +27,14 @@ Status: **SOFTWARE IMPLEMENTED** — default **disabled**; SRS one-month princip
 }
 ```
 
-Enable only on staging/ops hosts with explicit owner authorization — not for production until D-06 operational validation and backup alignment with `ops` T-04.
+`OperationalRetentionDays=30` mirrors the approved owner duration. Enable the worker only on staging/ops hosts with **separate** owner authorization per environment — not an automatic production enablement.
+
+## Owner decision log
+
+| التاريخ | القرار |
+|---------|--------|
+| (SRS) | احتفاظ تشغيلي بالحوادث/الأوامر/التدقيق **شهراً**؛ BR-019 لا محو أثر الأرشفة الإدارية |
+| 2026-11-21 | مبادئ D-06 مثبّتة؛ التحقق التشغيلي كان معلّقاً |
+| **2026-12-02** | المالك: اعتماد المدة **30 يوماً** وتوثيقها («اذا كنت تراها مناسبة اعتمدها ووثقها») |
+
+مرجع الإثبات البرمجي السابق: `docs/reports/backend/BE-T-12-report.md` · اعتماد المدة: `docs/reports/backend/D-06-RETENTION-30D-OWNER-APPROVAL.md`

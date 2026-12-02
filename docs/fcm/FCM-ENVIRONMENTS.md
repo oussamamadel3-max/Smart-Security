@@ -1,6 +1,6 @@
 # مصفوفة بيئات Firebase Cloud Messaging
 
-آخر تحديث: 2026-11-19 (FCM-C-02 استكمال — قاعدة `esp32_security_fcm_dev` + تمييز OAuth عن صلاحية الإرسال؛ Git يبقى Fake)
+آخر تحديث: 2026-12-02 (FCM-R-09 — تفعيل Firebase حي لـ staging ثم prod محلياً بتفويضين مستقلين من المالك؛ Git يبقى Fake. سابقاً 2026-11-19: FCM-C-02 — قاعدة `esp32_security_fcm_dev` + تمييز OAuth عن صلاحية الإرسال)
 
 لا تضع Service Account أو مفاتيح APNs الخاصة في هذا الملف أو في Git.
 
@@ -100,9 +100,52 @@ Remove-Item Env:GOOGLE_APPLICATION_CREDENTIALS, Env:Fcm__Enabled, Env:Fcm__Provi
 
 3. تشغيل `dotnet run` العادي بدون هذه المتغيرات يعود إلى Fake من `appsettings.json` وDB من User Secrets (`esp32_security`).
 
-### staging / prod
+### staging — تفعيل حي محلي (FCM-R-09، بتفويض مالك مستقل)
 
-**غير مفعّلين في FCM-C-02.** لا تضبط `Fcm__FirebaseProjectId` على مشاريع staging/prod في جلسة التطوير.
+**غير جزء من FCM-C-02.** فُعِّل لاحقاً بتفويض صريح ومستقل: `APPROVE FCM-R-09: staging` (المالك، 2026-12-02). **prod يبقى غير مفوَّض** — لا تضبط `Fcm__FirebaseProjectId=smart-security-pro-fbdeb` بدون تفويض مستقل منفصل لـ prod.
+
+| بند | قيمة |
+|-----|------|
+| قاعدة معزولة | `esp32_security_fcm_staging` (Migrations فقط: `InitialCreate` + `UsersFullNameCheckAndSoftDeleteUniqueness` + `AuthSessionsAndRefreshHistory` — لا نسخ بيانات من `esp32_security`) |
+| Service Account | `...\firebase\staging\smart-security-stage-firebase-adminsdk-fbsvc-19f43d5323.json` — `project_id` مطابق لـ `smart-security-stage` (مُحقَّق) |
+| سكربت التشغيل (خارج Git) | `C:\Users\Osama\Desktop\Secrets\smartSecurity\firebase\staging\run-backend-fcm-staging.ps1` |
+| ملاحظات الإيقاف | `...\firebase\staging\stop-notes.txt` |
+| `Fcm__FirebaseProjectId` | `smart-security-stage` |
+| إقلاع API | **VERIFIED** — `http://localhost:5000` · `/health` → `200 Healthy` |
+| سجل التفعيل | `Fcm:Enabled=true. Worker will poll notification queue using provider Firebase.` |
+| تسريب أسرار في السجل | **SECRET_LEAK=NO** (فُحص آلياً — لا `private_key`/Exception/Error) |
+| طابور الإشعارات أثناء الجلسة | فارغ — `0 entities written` في كل استطلاع، لا محاولة Send |
+| ADC + OAuth (`firebase.messaging` scope، فاحص مستقل خارج العملية) | **GOOGLE_AUTH=OK** (طول الرمز فقط، بلا طباعة القيمة) |
+| `FirebaseApp.Create` لمشروع `smart-security-stage` | **FIREBASE_APP_INIT=OK** |
+| `appsettings.json` المتتبَّع بعد التشغيل | ما زال `Enabled=false` / `Provider=Fake` (بلا تغيير) |
+| تفعيل FCM HTTP v1 / أدوار IAM في Console لمشروع staging | **لم يُتحقَّق آلياً** — يحتاج تأكيد يدوي من المالك (كما في dev) |
+| إرسال/استقبال إشعار حي بجهاز فعلي | **NOT VERIFIED** (مؤجَّل — لا اختلاق token) |
+
+تقرير كامل: [`FCM-R-09-STAGING-ACTIVATION-report.md`](../reports/fcm/FCM-R-09-STAGING-ACTIVATION-report.md).
+
+### prod — تفعيل حي محلي (FCM-R-09، بتفويض مالك مستقل)
+
+**غير جزء من FCM-C-02.** فُعِّل بتفويض صريح مستقل داخل المحادثة بعد staging: "فعّل prod أيضاً" (المالك، 2026-12-02، يتبع `APPROVE FCM-R-09: staging`). **هذا تفعيل Backend محلي فقط — ليس نشر VPS/إنتاج فعلي.**
+
+| بند | قيمة |
+|-----|------|
+| قاعدة معزولة | `esp32_security_fcm_prod` (Migrations فقط: `InitialCreate` + `UsersFullNameCheckAndSoftDeleteUniqueness` + `AuthSessionsAndRefreshHistory` — لا نسخ بيانات من `esp32_security` أو أي قاعدة أخرى) |
+| Service Account | `...\firebase\production\smart-security-pro-fbdeb-firebase-adminsdk-fbsvc-f07317a011.json` — `project_id` مطابق لـ `smart-security-pro-fbdeb` (مُحقَّق) |
+| سكربت التشغيل (خارج Git) | `C:\Users\Osama\Desktop\Secrets\smartSecurity\firebase\production\run-backend-fcm-prod.ps1` |
+| ملاحظات الإيقاف | `...\firebase\production\stop-notes.txt` |
+| `Fcm__FirebaseProjectId` | `smart-security-pro-fbdeb` |
+| إقلاع API | **VERIFIED** — `http://localhost:5000` · `/health` → `200 Healthy` |
+| سجل التفعيل | `Fcm:Enabled=true. Worker will poll notification queue using provider Firebase.` |
+| تسريب أسرار في السجل | **SECRET_LEAK=NO** (فُحص آلياً — لا `private_key`/Exception/Error) |
+| طابور الإشعارات أثناء الجلسة | فارغ — لا محاولة Send |
+| ADC + OAuth (`firebase.messaging` scope، فاحص مستقل خارج العملية) | **GOOGLE_AUTH=OK** (طول الرمز فقط، بلا طباعة القيمة) |
+| `FirebaseApp.Create` لمشروع `smart-security-pro-fbdeb` | **FIREBASE_APP_INIT=OK** |
+| `appsettings.json` المتتبَّع بعد التشغيل | ما زال `Enabled=false` / `Provider=Fake` (بلا تغيير) |
+| تفعيل FCM HTTP v1 / أدوار IAM لمشروع prod | **VERIFIED بالدليل غير المباشر** — فاحص `dry_run` برمز وهمي أعطى `InvalidArgument/400` مطابقاً لمعايرة staging المؤكَّدة Enabled عبر Console (لا `PermissionDenied/403`). تأكيد Console البصري نفسه تعذَّر بسبب حظر MFA الإلزامي على حساب المالك |
+| إرسال/استقبال إشعار حي بجهاز فعلي | **NOT VERIFIED** (مؤجَّل — لا اختلاق token) |
+| نشر VPS / إنتاج فعلي | **خارج النطاق كلياً** — لم يُطلَب ولم يُنفَّذ |
+
+تقرير كامل: [`FCM-R-09-PROD-ACTIVATION-report.md`](../reports/fcm/FCM-R-09-PROD-ACTIVATION-report.md).
 
 ### حراسة خلط البيئات
 

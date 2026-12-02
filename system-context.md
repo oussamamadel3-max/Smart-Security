@@ -1,6 +1,6 @@
 # السياق العام — نظام الأمان الذكي
 
-آخر تحديث: 2026-12-01 (**إغلاق OPS-T-04 و OPS-T-05**؛ FCM-C **7/7**؛ **32/50 (64%)**؛ Ops **5/6**؛ Integration 4/6؛ Backend 7/13؛ G1 BLOCKED — انظر `OPS-T-04-CLOSURE-REPORT.md` · `OPS-T-05-CLOSURE-REPORT.md` · `FCM-C-03-to-C-07-CLOSURE-REPORT.md`)  
+آخر تحديث: 2026-12-02 (**إغلاق BE-T-12**؛ **33/50 (66%)**؛ Backend **8/13**؛ Integration 4/6؛ G1 BLOCKED — `BE-T-12-CLOSURE-REPORT.md`)  
 الغرض: صورة واحدة لحالة كل المشاريع وتبعياتها؛ التفاصيل داخل `*-context.md` لكل مجلد.  
 التقدّم الزمني والمؤشرات: [`system-progress.md`](./system-progress.md) · **توضيح التسميات** في أعلى ذلك الملف.  
 قرارات المالك: [`docs/reports/integration/G0-G1-OWNER-DECISIONS-REPORT.md`](./docs/reports/integration/G0-G1-OWNER-DECISIONS-REPORT.md) · الاعتماديات: [`docs/gates/G0-G1-remaining-dependencies.md`](./docs/gates/G0-G1-remaining-dependencies.md)
@@ -28,18 +28,18 @@
 
 | مجلد | الدور | سياق | تقدّم | مهمة جارية | عدّ |
 |-------|--------|-------|--------|------------|-----|
-| `security_backEnd` | API · Identity · MQTT عمال · FCM خادم · PostgreSQL | [`backend-context`](./security_backEnd/backend-context.md) | [`backend-progress`](./security_backEnd/backend-progress.md) | T-08 ✓؛ T-11 ✓؛ T-05/T-06/T-07/T-10/T-12/T-13 بلا `[x]`؛ الإغلاق الإنتاجي بعد G1 حيث يلزم؛ MQTT/FCM إنتاجي معطّل | **7/13** |
+| `security_backEnd` | API · Identity · MQTT عمال · FCM خادم · PostgreSQL | [`backend-context`](./security_backEnd/backend-context.md) | [`backend-progress`](./security_backEnd/backend-progress.md) | T-08 ✓؛ T-11 ✓؛ T-12 ✓؛ T-05/T-06/T-07/T-10/T-13 بلا `[x]`؛ عامل احتفاظ `Enabled=false`؛ MQTT/FCM إنتاجي معطّل | **8/13** |
 | `security_esp` | عتاد + firmware + إنذار محلي | [`esp-context`](./security_esp/esp-context.md) | [`esp-progress`](./security_esp/esp-progress.md) | قرارات مالك مثبّتة؛ **G0 NOT CLOSED**؛ ESP-T-01 بلا إغلاق؛ ESP-C 6/6؛ لا flash | 0/9 |
 | `security_mobile` | تطبيق مالك Flutter + FCM عميل + Wi-Fi محلي · يستهلك `packages/smart_security_app_core` | [`mobile-context`](./security_mobile/mobile-context.md) | [`mobile-progress`](./security_mobile/mobile-progress.md) | تسلسل T-01…T-08 مكتمل (عميل؛ ميداني مؤجّل) | 8/8 |
 | `admin_web` | Flutter Web مالك + أدمن · يستهلك نفس الحزمة المشتركة | [`web-context`](./admin_web/web-context.md) | [`web-progress`](./admin_web/web-progress.md) | لا تالية. T-01…T-08 وWEB-C مغلقة (عميل). الحي معلّق. ليست جاهزية إنتاج | 8/8 |
-| `integration` | عقود MQTT/HTTP · G1/G2 · مصفوفة قبول | [`integration-context`](./integration/integration-context.md) | [`integration-progress`](./integration/integration-progress.md) | INT-T-01 ✓؛ INT-T-02 ✓؛ INT-T-03 ✓؛ INT-T-06 ✓؛ التالية **INT-T-04** بانتظار G1-10؛ **INT-T-05** غير قابلة للإغلاق المستقل عن G2 | **4/6** |
+| `integration` | عقود MQTT/HTTP · G1/G2 · مصفوفة قبول | [`integration-context`](./integration/integration-context.md) | [`integration-progress`](./integration/integration-progress.md) | INT-T-01 ✓؛ INT-T-02 ✓؛ INT-T-03 ✓؛ INT-T-06 ✓؛ **INT-T-04** تحضير مكتمل وإغلاق مرفوض (لا محضر G1)؛ **INT-T-05** غير قابلة للإغلاق المستقل عن G2 | **4/6** |
 | `ops` | Compose · بيئات · نشر · نسخ · ميداني | [`ops-context`](./ops/ops-context.md) | [`ops-progress`](./ops/ops-progress.md) | T-01…T-05 ✓؛ T-06 BLOCKED BY HARDWARE/FIELD؛ `DEP-OPS-03`/`DEP-OPS-04` خارجيان معلّقان | **5/6** |
 
 ## ترتيب التنفيذ المقترح (مرتفع المستوى)
 
 | مرحلة | المعنى | أين تُحرَّك الآن |
 |--------|--------|-------------------|
-| **P0** | قرارات عتاد/عقود/بيئات | قرارات مالك مُسجَّلة؛ **INT-T-01/T-02/T-03 مغلقتان**؛ **OPS-T-01…T-05 مغلقة** (`DEP-OPS-03`/`DEP-OPS-04` خارجيان معلّقان)؛ INT-T-04 بتفويض START |
+| **P0** | قرارات عتاد/عقود/بيئات | قرارات مالك مُسجَّلة؛ **INT-T-01/T-02/T-03 مغلقتان**؛ **OPS-T-01…T-05 مغلقة** (`DEP-OPS-03`/`DEP-OPS-04` خارجيان معلّقان)؛ INT-T-04 تحضير جاهز ويحتاج محضر G1 (إغلاق 2026-12-02 مرفوض) |
 | **P1** | تجربة عتاد محلية | بعد توفر القطع ورفع تأجيل D-01 → `security_esp` T-02…؛ G0 تبقى مفتوحة حتى الموافقة والأدلة |
 | **P2** | DB + MQTT محلي | باك T-01…T-04 ✓ وT-09 ✓ · تقوية مسودة T-05…T-10 بلا تفعيل إنتاج · Compose OPS-T-01 ✓ |
 | **P3** | شريحة متكاملة أولى | بعد أدلة G1: أوامر/حوادث + ESP MQTT + واجهات |
@@ -78,7 +78,7 @@ ops T-02…T-06 (نشر/نسخ/ميداني)  +  integration T-05 (G2)
 | D-04 | Wi-Fi محلي + هوية MQTT + تدوير اعتماد | ESP + تشغيل + أمن | `OWNER APPROVED — MANUAL ROTATION FOR V1` |
 | S1 | سلامة تلف الإعداد / فقد الطاقة الكامل | منتج + ESP | `OWNER APPROVED — S1 — VALIDATION PENDING` |
 | D-05 | وقت موثوق وتسلسل بعد إعادة التشغيل | ESP + Backend | مبدأ معتمد سابقاً؛ إثبات العتاد معلّق |
-| D-06 | أرشفة واحتفاظ | المنتج + التشغيل | مبادئ معتمدة؛ التحقق التشغيلي معلّق |
+| D-06 | أرشفة واحتفاظ | المنتج + التشغيل | **BE-T-12 مغلقة 2026-12-02**؛ مدة خادم 30 يوماً معتمدة؛ تفعيل العامل لكل بيئة منفصل (`Enabled=false`)؛ طابور ESP محلي ما زال تحت تحقق عتاد |
 | D-07 | ASP.NET Core Identity / UUID | Backend + DB | معتمد معمارياً؛ بلا إعادة فتح |
 | D-08 | OTA | عتاد/منتج | مؤجّل — بلا إعادة فتح |
 | D-09 | COMMAND_ACK كامل + resultStateSequence | `integration` + ESP + باك | وظيفي معتمد؛ اعتماد G1 التفصيلي معلّق |
@@ -94,7 +94,7 @@ ops T-02…T-06 (نشر/نسخ/ميداني)  +  integration T-05 (G2)
 
 - Backend: T-01…T-04 و**T-09** مكتملة رسمياً (2026-11-06 أُغلق `BE-T-09` خلف Fake FCM؛ Firebase الحي معطّل). T-06…T-08 تنفيذ اختباري بلا إغلاق رسمي. التالية المؤهلة **T-05** أوامر/Outbox (لم تُبدأ؛ إغلاق إنتاجي بعد G1). **استقبال MQTT الحي واعتماد G1 غير منجزين**؛ AC-T-19/Broker معلقان.
 - Flutter: **MOB-T-01…T-08** مكتملة ضمن نطاق العميل. **WEB-T-01…T-08** و**WEB-C** مغلقة (عميل). **WEB-EXT-08** مكتمل توثيقياً 2026-12-01 (مقارنة بصرية). مرحلة **FCM-C 7/7** مغلقة 2026-12-01 مع مؤجّلات iOS/R-07B/staging-prod/G1. G1/ACK الحي **BLOCKED**. إغلاق البطاقات ليس جاهزية إنتاج.
-- التالي: **Ops 5/6** — المتبقي **OPS-T-06** ميداني فقط؛ و/أو تفويض **`START TASK: INT-T-04`**. **ليس PRODUCTION READY.** G0=`NOT CLOSED` · G1=`BLOCKED`. قوالب staging ≠ Staging Runtime Validated.
+- التالي: **INT-T-04** محضر G1 بشري (أو تعديل نطاق القبول)؛ **Ops 5/6** — المتبقي **OPS-T-06** ميداني. **ليس PRODUCTION READY.** G0=`NOT CLOSED` · G1=`BLOCKED`. قوالب staging ≠ Staging Runtime Validated.
 
 ## كيف تُحدَّث ملفات السياق والتقدّم
 

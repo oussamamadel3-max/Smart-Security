@@ -21,7 +21,7 @@
 
 | بند | الحالة |
 |-----|--------|
-| FCM-R-07B تعدد أجهزة | BLOCKED — يحتاج هاتفاً ثانياً |
+| FCM-R-07B تعدد أجهزة | **CLOSED 2026-12-01 — OWNER VERIFIED** (`FCM-R-07B-OWNER-VERIFIED-CLOSURE.md`) |
 | FCM-R-08 iOS/APNs | DEFERRED بقرار مالك سابق |
 | FCM-R-09 تفعيل staging/prod التشغيلي Backend | يحتاج تفويضاً مستقلاً |
 | FCM-R-10 سلسلة عتاد كاملة | BLOCKED — G1 + عتاد |

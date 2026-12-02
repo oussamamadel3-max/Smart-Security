@@ -31,10 +31,9 @@ This matrix re-derives nothing; it indexes and does not override that record on 
 **Verdict: 1/11 criteria PASS (G1-11, record-keeping only); 10/11 BLOCKED.** This
 session changed none of these verdicts — see §3 for what it actually added.
 
-## 2. Fresh contract-compatibility regression (this session, 2026-11-22)
+## 2. Fresh contract-compatibility regression
 
-Re-run (not a new claim — confirms nothing regressed since the last recorded run in
-`G1-evidence.md`):
+### 2a. Original prep session (2026-11-22)
 
 ```text
 dotnet test Application.Tests/Application.Tests.csproj --filter FullyQualifiedName~MqttDraftV1SchemaTests
@@ -42,6 +41,22 @@ dotnet test Application.Tests/Application.Tests.csproj --filter FullyQualifiedNa
 
 dotnet test Application.Tests/Application.Tests.csproj --filter "FullyQualifiedName~HttpOpenApiDraftTests|FullyQualifiedName~OwnerDeviceCommandAcceptanceRulesTests|FullyQualifiedName~OwnerDeviceCommandRulesTests"
 # Passed: 33, Failed: 0, Skipped: 0
+
+(security_mobile) flutter test test/features/devices/device_command_entity_test.dart test/features/devices/command_poll_policy_test.dart
+# All tests passed! (5)
+
+(admin_web) flutter test test/features/devices/device_detail_command_guards_test.dart
+# All tests passed! (6)
+```
+
+### 2b. Owner-authorized re-run (2026-12-02) — START TASK: INT-T-04
+
+Combined Backend filter (same four FQNs) + Flutter client guards re-executed. **Does not
+change any G1-01…G1-10 verdict above.**
+
+```text
+dotnet test Application.Tests/Application.Tests.csproj --filter "FullyQualifiedName~MqttDraftV1SchemaTests|FullyQualifiedName~HttpOpenApiDraftTests|FullyQualifiedName~OwnerDeviceCommandAcceptanceRulesTests|FullyQualifiedName~OwnerDeviceCommandRulesTests"
+# Passed: 79, Failed: 0, Skipped: 0
 
 (security_mobile) flutter test test/features/devices/device_command_entity_test.dart test/features/devices/command_poll_policy_test.dart
 # All tests passed! (5)
