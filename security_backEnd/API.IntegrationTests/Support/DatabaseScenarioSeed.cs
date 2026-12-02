@@ -449,11 +449,11 @@ public static class DatabaseScenarioSeed
         DeviceId = deviceId,
         Version = 1,
         AlarmRule = """{"schemaVersion":1,"note":"seed-only-not-production"}""",
-        TestDurationMs = 30000,
-        HeartbeatTimeoutSeconds = 3600,
-        CommandTimeoutSeconds = 10,
-        EventBufferCapacity = 32,
-        CommandTtlSeconds = 60,
+        TestDurationMs = ApprovedDeviceSettings.TestDurationMs,
+        HeartbeatTimeoutSeconds = ApprovedDeviceSettings.HeartbeatTimeoutSeconds,
+        CommandTimeoutSeconds = ApprovedDeviceSettings.CommandTimeoutSeconds,
+        EventBufferCapacity = ApprovedDeviceSettings.DefaultEventBufferCapacity,
+        CommandTtlSeconds = ApprovedDeviceSettings.DefaultCommandTtlSeconds,
         UpdatedAt = now,
         UpdatedByUserId = SeedIds.AdminUser
     };

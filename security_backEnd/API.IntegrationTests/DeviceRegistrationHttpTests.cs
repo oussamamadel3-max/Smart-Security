@@ -47,8 +47,8 @@ public sealed class DeviceRegistrationHttpTests : IAsyncLifetime
             settings = new
             {
                 alarmRule = new { schemaVersion = 1, note = "approved-for-lab-device" },
-                eventBufferCapacity = 16,
-                commandTtlSeconds = 45
+                eventBufferCapacity = ApprovedDeviceSettings.DefaultEventBufferCapacity,
+                commandTtlSeconds = ApprovedDeviceSettings.DefaultCommandTtlSeconds
             }
         });
 
@@ -85,8 +85,8 @@ public sealed class DeviceRegistrationHttpTests : IAsyncLifetime
         Assert.Equal(ApprovedDeviceSettings.TestDurationMs, settings.TestDurationMs);
         Assert.Equal(ApprovedDeviceSettings.HeartbeatTimeoutSeconds, settings.HeartbeatTimeoutSeconds);
         Assert.Equal(ApprovedDeviceSettings.CommandTimeoutSeconds, settings.CommandTimeoutSeconds);
-        Assert.Equal(16, settings.EventBufferCapacity);
-        Assert.Equal(45, settings.CommandTtlSeconds);
+        Assert.Equal(ApprovedDeviceSettings.DefaultEventBufferCapacity, settings.EventBufferCapacity);
+        Assert.Equal(ApprovedDeviceSettings.DefaultCommandTtlSeconds, settings.CommandTtlSeconds);
         Assert.Contains("schemaVersion", settings.AlarmRule, StringComparison.Ordinal);
 
         var credential = await db.DeviceCredentials.SingleAsync(c => c.DeviceId == deviceId);
@@ -165,6 +165,56 @@ public sealed class DeviceRegistrationHttpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Registration_Rejects_Unapproved_Capacity_Or_Ttl_Not_Matching_V1()
+    {
+        using var adminClient = await CreateAuthorizedClientAsync(AuthApiFactory.AdminUserName);
+
+        var capacity = await adminClient.PostAsJsonAsync("/api/admin/devices", new
+        {
+            hardwareUid = "hw-uid-bad-capacity",
+            displayName = "سعة غير معتمدة",
+            credential = new
+            {
+                authType = DbStatusCodes.AuthType.PasswordHash,
+                password = "MqttSecret!99"
+            },
+            settings = new
+            {
+                alarmRule = new { schemaVersion = 1 },
+                eventBufferCapacity = 16,
+                commandTtlSeconds = ApprovedDeviceSettings.DefaultCommandTtlSeconds
+            }
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, capacity.StatusCode);
+        Assert.Equal(
+            "UNAPPROVED_EVENT_BUFFER_CAPACITY",
+            (await capacity.Content.ReadFromJsonAsync<JsonElement>())
+                .GetProperty("error").GetProperty("code").GetString());
+
+        var ttl = await adminClient.PostAsJsonAsync("/api/admin/devices", new
+        {
+            hardwareUid = "hw-uid-bad-ttl",
+            displayName = "TTL غير معتمدة",
+            credential = new
+            {
+                authType = DbStatusCodes.AuthType.PasswordHash,
+                password = "MqttSecret!99"
+            },
+            settings = new
+            {
+                alarmRule = new { schemaVersion = 1 },
+                eventBufferCapacity = ApprovedDeviceSettings.DefaultEventBufferCapacity,
+                commandTtlSeconds = ApprovedDeviceSettings.CommandTimeoutSeconds
+            }
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, ttl.StatusCode);
+        Assert.Equal(
+            "UNAPPROVED_COMMAND_TTL",
+            (await ttl.Content.ReadFromJsonAsync<JsonElement>())
+                .GetProperty("error").GetProperty("code").GetString());
+    }
+
+    [Fact]
     public async Task Registration_Without_Credential_Secret_Is_Rejected()
     {
         using var adminClient = await CreateAuthorizedClientAsync(AuthApiFactory.AdminUserName);
@@ -180,8 +230,8 @@ public sealed class DeviceRegistrationHttpTests : IAsyncLifetime
             settings = new
             {
                 alarmRule = new { schemaVersion = 1 },
-                eventBufferCapacity = 8,
-                commandTtlSeconds = 20
+                eventBufferCapacity = ApprovedDeviceSettings.DefaultEventBufferCapacity,
+                commandTtlSeconds = ApprovedDeviceSettings.DefaultCommandTtlSeconds
             }
         });
 
@@ -237,8 +287,8 @@ public sealed class DeviceRegistrationHttpTests : IAsyncLifetime
         settings = new
         {
             alarmRule = new { schemaVersion = 1 },
-            eventBufferCapacity = 8,
-            commandTtlSeconds = 20
+            eventBufferCapacity = ApprovedDeviceSettings.DefaultEventBufferCapacity,
+            commandTtlSeconds = ApprovedDeviceSettings.DefaultCommandTtlSeconds
         }
     };
 }

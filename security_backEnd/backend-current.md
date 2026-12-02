@@ -1,32 +1,24 @@
 # المهمة الجارية — باك إند
 
-status: be_t12_closed_2026-12-02 — awaiting next explicit task authorization
+status: backend_txx_complete_2026-12-02 — all BE-T-01…T-13 closed; MQTT/FCM production still DISABLED
 worktree: C:/Users/Osama/Desktop/SmartSecurity/security_backEnd
+
+## بوابة
+
+- **G1 = APPROVED** (مالك) — [`G1-OWNER-APPROVAL.md`](../docs/reports/integration/G1-OWNER-APPROVAL.md)
+- **Backend T-xx = 13/13** بعد إغلاق BE-T-05/06/07 المجمّع
+- **لا** تفعيل MQTT/FCM إنتاجي حتى تفويض طبقة (د) / FCM منفصل
 
 ## آخر إغلاق
 
-- **BE-T-12** مغلقة بموافقة مالك صريحة `APPROVE TASK CLOSURE: BE-T-12`.
-- التقرير: [`BE-T-12-CLOSURE-REPORT.md`](../docs/reports/backend/BE-T-12-CLOSURE-REPORT.md)
-- **العدّاد: Backend 8/13 · النظام 33/50 (66%)**
+- **BE-T-05 / BE-T-06 / BE-T-07** مغلقة 2026-12-02 بموافقة `APPROVE TASK CLOSURE: BE-T-05 / 06 / 07`
+- Backend **13/13** · النظام **39/50 (78%)**
+- التقرير: [`docs/reports/backend/BE-T-05-06-07-CLOSURE-REPORT.md`](../docs/reports/backend/BE-T-05-06-07-CLOSURE-REPORT.md)
 
-## الحالة الحالية لكل بطاقة بعد هذا الإغلاق
+## مؤشر المهمة التالية
 
-| البطاقة | الحالة |
-|---------|--------|
-| T-05 | SOFTWARE COMPLETE — **G1 PENDING** (لا تُغلق قبل اعتماد G1) |
-| T-06 | SOFTWARE COMPLETE — **G1 PENDING** |
-| T-07 | SOFTWARE COMPLETE — **G1 PENDING** |
-| T-08 | **✓ مغلقة** 2026-11-22 |
-| T-10 | PARTIAL — EXTERNAL MQTT (بانتظار اعتماد G1 وموافقة المالك) |
-| T-11 | **✓ مغلقة** 2026-11-22 |
-| T-12 | **✓ مغلقة** 2026-12-02 — عامل الاحتفاظ يبقى `Enabled=false` حتى تفويض بيئة |
-| T-13 | SCAFFOLD — **D-03 PENDING** |
+- **لا مهمة باك T-xx متبقية.** انتظر تفويضاً صريحاً خارج هذا العداد (تفعيل MQTT طبقة د، FCM حي، دعم G2/ميدان، أو عمل ops/integration).
 
-## مراجع
+## خارج النطاق حتى طلب صريح
 
-- خطة الاستكمال: `docs/reports/software-completion/BACKEND-SOFTWARE-COMPLETION-PLAN.md`
-- تقارير البطاقات: `docs/reports/backend/BE-T-XX-report.md` و`BE-T-08/11/12-CLOSURE-REPORT.md`
-
-## خارج النطاق
-
-- `[x]` لأي بطاقة أخرى غير المغلقة · تغيير حكم G0/G1/G2 · تفعيل عامل الاحتفاظ دون تفويض بيئة · MQTT/FCM إنتاجي · commit/push دون طلب صريح.
+- قلب أعلام MQTT/FCM في appsettings · commit/push · بدء مشروع آخر

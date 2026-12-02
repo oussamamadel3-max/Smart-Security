@@ -1,6 +1,6 @@
 # التقدّم العام — نظام الأمان الذكي
 
-آخر تحديث: 2026-12-02 (إغلاق BE-T-12 — **33/50**)  
+آخر تحديث: 2026-12-02 (إغلاق BE-T-05/06/07 — **39/50**)  
 السياق العام: [`system-context.md`](./system-context.md) · قرارات مالك: [`docs/reports/integration/G0-G1-OWNER-DECISIONS-REPORT.md`](./docs/reports/integration/G0-G1-OWNER-DECISIONS-REPORT.md)
 
 ## توضيح التسميات (ملفات التخطيط)
@@ -33,13 +33,13 @@
 
 | مشروع | ملف التقدّم | مكتمل / الكل | الجارية | النسبة |
 |--------|-------------|--------------|---------|--------|
-| باك إند | [`security_backEnd/backend-progress.md`](./security_backEnd/backend-progress.md) | **8 / 13** | T-08 ✓؛ T-11 ✓؛ T-12 ✓؛ T-05/T-06/T-07 بانتظار G1؛ T-10/T-13 بلا `[x]` | **~62%** |
+| باك إند | [`security_backEnd/backend-progress.md`](./security_backEnd/backend-progress.md) | **13 / 13** | T-01…T-13 ✓؛ MQTT/FCM إنتاجي DISABLED | **100%** |
 | ESP | [`security_esp/esp-progress.md`](./security_esp/esp-progress.md) | 0 / 9 (`[x]`) · ESP-C 6/6 · connectivity مبني | قرارات مالك مثبّتة؛ G0 NOT CLOSED؛ ESP-T-01 بلا إغلاق | 0% رسمياً |
 | موبايل | [`security_mobile/mobile-progress.md`](./security_mobile/mobile-progress.md) | 8 / 8 | تسلسل عميل مكتمل | 100% |
 | ويب | [`admin_web/web-progress.md`](./admin_web/web-progress.md) | 8 / 8 | لا تالية. استكمال WEB-C خارج العدّاد. الحي معلّق | 8/8؛ ليست جاهزية إنتاج |
-| تكامل | [`integration/integration-progress.md`](./integration/integration-progress.md) | **4 / 6** | INT-T-01 ✓؛ INT-T-02 ✓؛ INT-T-03 ✓؛ INT-T-06 ✓؛ INT-T-04 تحضير مكتمل وإغلاق مرفوض (لا محضر G1)؛ INT-T-05 غير قابلة للإغلاق المستقل عن G2 | ~67% |
+| تكامل | [`integration/integration-progress.md`](./integration/integration-progress.md) | **5 / 6** | G1 ✓؛ INT-T-04 ✓؛ INT-T-05 ↔ G2؛ MQTT إنتاجي DISABLED | **~83%** |
 | تشغيل | [`ops/ops-progress.md`](./ops/ops-progress.md) | **5 / 6** | T-01…T-05 ✓؛ T-06 BLOCKED BY HARDWARE/FIELD | **~83%** |
-| **المجموع** | — | **33 / 50** | — | **66%** |
+| **المجموع** | — | **39 / 50** | — | **78%** |
 
 ## سجل عام (معالم فقط)
 
@@ -91,14 +91,20 @@
 | 2026-12-01 | `fcm` (خارج 50) | **إغلاق FCM-C-03…C-07** — عدّاد مرحلة FCM **7/7**. مؤجّلات: iOS، R-07B، staging/prod تشغيلي، سلسلة عتاد/G1. الإغلاق: `docs/reports/fcm/FCM-C-03-to-C-07-CLOSURE-REPORT.md`. |
 | 2026-12-02 | `integration` | `APPROVE TASK CLOSURE: INT-T-04` مستلمة → إعادة تحقق **رفض الإغلاق**: معيار القبول «محضر اعتماد G1» / `G1-10` غير مستوفًى. بُطّاقتا الاختبارات+changelog فقط `[x]`. **العدّاد بلا تغيير 32/50 · Integration 4/6.** G1 تبقى BLOCKED. التقرير: `docs/reports/integration/INT-T-04-CLOSURE-REVALIDATION.md`. |
 | 2026-12-02 | `security_backEnd` | **إغلاق BE-T-12** بموافقة `APPROVE TASK CLOSURE: BE-T-12` — مدة احتفاظ 30 يوماً معتمدة؛ purge آمن؛ اختبارات retention + archive history Passed على Postgres ops؛ العامل `Enabled=false` حتى تفويض بيئة. العدّاد **33/50 (66%)** · Backend **8/13**. الإغلاق: `docs/reports/backend/BE-T-12-CLOSURE-REPORT.md`. |
+| 2026-12-02 | `security_backEnd` | **إغلاق BE-T-10** بموافقة `APPROVE TASK CLOSURE: BE-T-10` — وحدات 136/136؛ تكامل Postgres+Mosquitto 192/192 (Live MQTT 17/17)؛ مصفوفة AC-T محدَّثة؛ **لا تجاوز G1**. العدّاد **34/50 (68%)** · Backend **9/13**. الإغلاق: `docs/reports/backend/BE-T-10-CLOSURE-REPORT.md`. |
+| 2026-12-02 | منتج / `D-03` | **اعتماد مالك نهائي لقيم D-03/NFR-008 لـ v1** (30ث/60د/ACK 10ث/TTL 120ث/سعة 64). **لا** تغيير عدّاد آنذاك · **لا** إغلاق G0/G1. المرجع: `docs/reports/backend/D-03-NFR-008-OWNER-APPROVAL.md`. |
+| 2026-12-02 | `security_backEnd` | **إغلاق BE-T-13** بموافقة `APPROVE TASK CLOSURE: BE-T-13` — ربط NFR-008/D-03 v1؛ وحدات 141/141؛ تكامل مركّز 24/24. العدّاد **35/50 (70%)** · Backend **10/13**. الإغلاق: `docs/reports/backend/BE-T-13-CLOSURE-REPORT.md`. |
+| 2026-12-02 | `integration` / بوابة | **اعتماد مالك لـ G1** (`G1-OWNER-APPROVAL.md`) — البوابة **`G1 APPROVED`**؛ MQTT إنتاجي DISABLED. |
+| 2026-12-02 | `integration` | **إغلاق INT-T-04** بموافقة `APPROVE TASK CLOSURE: INT-T-04` — محضر G1 مستوفًى؛ MQTT إنتاجي DISABLED. العدّاد **36/50 (72%)** · Integration **5/6**. الإغلاق: `INT-T-04-CLOSURE-REPORT.md`. |
+| 2026-12-02 | `security_backEnd` | **إغلاق BE-T-05 / BE-T-06 / BE-T-07** بموافقة `APPROVE TASK CLOSURE: BE-T-05 / 06 / 07` — أوامر/حوادث/ملكية تحت G1؛ وحدات مركّزة 48/48؛ انحدار BE-T-10 192/192 قائماً؛ MQTT/FCM إنتاجي DISABLED. العدّاد **39/50 (78%)** · Backend **13/13**. الإغلاق: `docs/reports/backend/BE-T-05-06-07-CLOSURE-REPORT.md`. |
 
 ## التالي على مستوى النظام
 
-1. **INT-T-04**: محضر اعتماد G1 بشري (ESP+Backend+Flutter) أو تعديل رسمي لنطاق قبول البطاقة ثم موافقة إغلاق جديدة — التحضير البرمجي جاهز.
-2. **Ops 5/6**: المتبقي **OPS-T-06** ميداني فقط (BLOCKED BY HARDWARE/FIELD).
-3. G0=`NOT CLOSED` · G1=`BLOCKED` · لا أوامر/حوادث إنتاج قبل اعتماد G1.
-4. `INT-T-05`: الربط الكامل ببوابة G2 باقٍ — غير قابلة للإغلاق المستقل.
-5. مرحلة FCM **7/7 مغلقة**؛ المتبقي الخارجي (iOS / هاتف ثانٍ / G1+عتاد) — **ليست جاهزية إنتاج**.
+1. **Backend T-xx مكتمل 13/13** — لا مهمة باك تالية في العدّاد.
+2. **Ops 5/6**: المتبقي **OPS-T-06** ميداني فقط.
+3. G0=`NOT CLOSED` · **G1=`APPROVED`** · G2=`NOT CLOSED` · MQTT إنتاجي = DISABLED حتى تفويض طبقة (د).
+4. `INT-T-05` / G2 باقيان للميدان وAC-T.
+5. مرحلة FCM **7/7** — ليست جاهزية إنتاج.
 
 ## قواعد المزامنة
 
@@ -107,4 +113,4 @@
 3. حدّث `*-context.md` إن تغيّر المانع أو الهوية أو التبعية — لا تكرر السجل الزمني هناك.
 4. علّم `[x]` في `*-development-tasks.md` فقط بعد القبول وتعريف الإنجاز.
 
-**حدود الدليل:** عدّ المهام المكتملة على مستوى T-xx = **8/13 للباك بعد BE-T-12**، و8/8 للموبايل، و8/8 للويب، و**4/6 للتكامل بعد INT-T-01+INT-T-02+INT-T-03+INT-T-06**، و**5/6 للتشغيل بعد OPS-T-01…T-05** (المجموع **33/50، 66%**). مرحلة FCM المستقلة **7/7** ولا تدخل في 50. `DEP-OPS-03`/`DEP-OPS-04` يبقيان خارجيين معلّقين. `INT-T-05` و`OPS-T-06` مرتبطان بميدان/G2. مسودات MQTT لا تغلق G1 ولا تفعّل MQTT الإنتاجي. قوالب staging/prod ≠ نشر فعلي. مخططات استجابة OpenAPI ليست مكتملة لجميع DTOs. في الباك: T-05/T-06/T-07 بلا `[x]` بانتظار G1؛ T-08/T-11/T-12 مغلقتان (عامل الاحتفاظ معطّل افتراضياً). إغلاق بطاقات الويب/الموبايل/FCM ليس جاهزية إنتاج.
+**حدود الدليل:** عدّ المهام المكتملة على مستوى T-xx = **13/13 للباك**، و8/8 للموبايل، و8/8 للويب، و**5/6 للتكامل**، و**5/6 للتشغيل** (المجموع **39/50، 78%**). مرحلة FCM المستقلة **7/7** ولا تدخل في 50. **G1 APPROVED**؛ MQTT/FCM إنتاجي DISABLED حتى تفويض منفصل. `INT-T-05` و`OPS-T-06` مرتبطان بميدان/G2. إغلاق بطاقات الويب/الموبايل/FCM/Backend ليس جاهزية إنتاج.

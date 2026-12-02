@@ -1,7 +1,7 @@
 # سياق المشروع — العقود والتكامل (`integration`)
 
-آخر تحديث: 2026-12-02 (محاولة إغلاق INT-T-04 مرفوضة بإعادة التحقق؛ 4/6 بلا تغيير؛ G1 BLOCKED)  
-السياق العام: [`../system-context.md`](../system-context.md) · التقدّم: [`integration-progress.md`](./integration-progress.md) · HTTP: [`contracts/HTTP-V1-DRAFT.md`](./contracts/HTTP-V1-DRAFT.md) · D-09: [`contracts/D-09-COMMAND-ACK-AND-STATE.md`](./contracts/D-09-COMMAND-ACK-AND-STATE.md)
+آخر تحديث: 2026-12-02 (**إغلاق INT-T-04**؛ **G1 APPROVED**؛ Integration **5/6**؛ النظام **36/50 (72%)**؛ MQTT إنتاجي DISABLED)  
+السياق العام: [`../system-context.md`](../system-context.md) · التقدّم: [`integration-progress.md`](./integration-progress.md) · محضر G1: [`../docs/reports/integration/G1-OWNER-APPROVAL.md`](../docs/reports/integration/G1-OWNER-APPROVAL.md)
 
 ## الهوية
 
@@ -14,32 +14,25 @@
 
 ## مبادئ ملزمة
 
-- بدون اعتماد `G1` لا تُغلق مسارات أوامر/حوادث إنتاجية.
-- قبول INT-T-01/INT-T-02/INT-T-03 التوثيقي **لا** يساوي اعتماد G1 ولا تفعيل MQTT الإنتاجي.
+- **G1 معتمدة لـ v1** وإغلاق **INT-T-04** مكتمل. تفعيل MQTT الإنتاجي يبقى تفويضاً منفصلاً (طبقة د).
 - مصدر الحقيقة: تأكيد الجهاز عبر STATE/ACK بتسلسل أحدث — لا HTTP/PUBACK.
 - HTTP 202 / `PENDING` / `actualStateChanged=false` = قبول طلب أمر فقط.
 
 ## المهمة الجارية
 
-- **INT-T-04** مفتوحة: تحضير برمجي/توثيقي مكتمل؛ بعد `APPROVE TASK CLOSURE: INT-T-04` رُفض الإغلاق لأن معيار القبول «محضر اعتماد G1» غير مستوفًى (`INT-T-04-CLOSURE-REVALIDATION.md`).
-- **INT-T-01** و**INT-T-02** و**INT-T-03** و**INT-T-06** مغلقتان. **INT-T-05** قيد تدقيق قبول مستقل (لا إغلاق مستقل عن G2).
+- آخر إغلاق: **INT-T-04** (2026-12-02)
+- المتبقي: **INT-T-05** (G2 / مصفوفة قبول ميدانية)
 - التفاصيل: [`integration-current.md`](./integration-current.md)
 
 ## تتبّع المهام
 
 | مهمة | العنوان | الحالة |
 |------|---------|--------|
-| T-01 | مسودة عقد MQTT وآلات الحالات | **مغلقة** 2026-11-22 — DRAFT ACCEPTED |
-| T-02 | توثيق D-09 وأمثلة ACK/STATE | **مغلقة** 2026-11-22 — D-09 DOCUMENTATION ACCEPTED |
-| T-03 | عقد HTTP / OpenAPI مشترك | **مغلقة** 2026-11-22 — HTTP V1 DRAFT ACCEPTED |
-| T-04 | بوابة اعتماد G1 | تحضير مكتمل؛ بطاقتا الاختبارات+changelog `[x]`؛ المراجعة الثلاثية `[ ]`؛ إغلاق 2026-12-02 **مرفوض** بإعادة تحقق — G1 BLOCKED |
-| T-05 | مصفوفة قبول وبوابة G2 | مكتملة البنية (فجوة NFR-008 عولجت)؛ **تدقيق قبول 2026-11-22: نص البطاقة يشترط نجاح السيناريوهات فعلياً — لا تُغلق مستقلة عن تنفيذ G2** دون قرار مالك رسمي بتعديل النطاق |
-| T-06 | تعريف إنجاز المهمة (§14) | **مغلقة** 2026-11-22 — `DEFINITION OF DONE ACCEPTED` |
+| T-01 | مسودة عقد MQTT وآلات الحالات | **مغلقة** 2026-11-22 |
+| T-02 | توثيق D-09 وأمثلة ACK/STATE | **مغلقة** 2026-11-22 |
+| T-03 | عقد HTTP / OpenAPI مشترك | **مغلقة** 2026-11-22 |
+| T-04 | بوابة اعتماد G1 | **مغلقة** 2026-12-02 — G1 APPROVED |
+| T-05 | مصفوفة قبول وبوابة G2 | مفتوحة — مرتبطة بـ G2 |
+| T-06 | تعريف إنجاز المهمة (§14) | **مغلقة** 2026-11-22 |
 
-**ملخص:** **4/6** بلا تغيير · T-04 محجوبة على محضر G1 · T-05 غير قابلة للإغلاق المستقل عن G2 · G1 BLOCKED — انظر `INT-T-04-CLOSURE-REVALIDATION.md`
-
-## ما أُنجز فعلياً
-
-- INT-T-01: مسودة MQTT v1 + آلات الحالات.
-- INT-T-02: D-09 + عينات ترتيب S01…S08 + قواعد `device_states` + مراجعة توافق تقنية.
-- INT-T-03: مسودة HTTP/OpenAPI + جرد 37 endpoint + عينات + مراجعة Flutter/Backend؛ مخططات استجابة غير مكتملة لجميع DTOs (موثّق).
+**ملخص:** **5/6** · G1 معتمدة · INT-T-05 معلّقة على G2/ميدان · MQTT إنتاجي DISABLED

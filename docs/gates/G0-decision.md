@@ -16,7 +16,7 @@
 |-------|---------------------------|
 | D-01 قطع إلكترونية نهائية | `DEFERRED — HARDWARE DECISION PENDING` — BOM أولي غير معتمد للشراء/الإنتاج؛ لا إعادة تصميم Firmware بسبب التأجيل |
 | D-02 قاعدة تحقق الاهتزاز | `OWNER APPROVED — HARDWARE CALIBRATION PENDING` — الأرقام `TEST_ONLY` |
-| D-03 / NFR-008 | `PROVISIONAL DEVELOPMENT VALUES — PRODUCTION VALIDATION PENDING` — فصل ACK Timeout عن Command TTL |
+| D-03 / NFR-008 | **لاحقة 2026-12-02:** `OWNER APPROVED — V1 PRODUCTION VALUES` (30ث/60د/ACK 10ث/TTL 120ث/سعة 64) — `D-03-NFR-008-OWNER-APPROVAL.md`؛ فصل ACK Timeout عن Command TTL. **لا يغلق G0** |
 | D-04 تدوير الاعتماد v1 | `OWNER APPROVED — MANUAL ROTATION FOR V1` |
 | سياسة سلامة تلف الإعداد / فقد الطاقة | `OWNER APPROVED — S1 — VALIDATION PENDING` |
 | D-05…D-09 | قرارات سابقة نافذة بلا إعادة فتح |
@@ -28,7 +28,7 @@
 
 1. لا موافقة إغلاق بالصيغة المعتمدة (`APPROVE TASK CLOSURE: ESP-T-01` أو `APPROVE TASK CLOSURE: G0`).
 2. D-01 مؤجّل للاعتماد النهائي للقطع؛ لا شراء نهائي ولا قياس تيار/سلامة 12V مكتمل.
-3. معايرة D-02 وقياس D-03/D-05 وتحقق S1 معلّقة على عتاد حقيقي.
+3. معايرة D-02 وقياس D-05 وتحقق S1 معلّقة على عتاد حقيقي. (D-03 قيم v1 اعتمدها المالك 2026-12-02 دون إغلاق G0.)
 4. اعتماد مبدأ منتج أو إجراء v1 لا يعني اكتمال التحقق العتادي لإغلاق البوابة.
 
 ## ما تم توثيقياً سابقاً (2026-11-18) — بلا تغيير تاريخي

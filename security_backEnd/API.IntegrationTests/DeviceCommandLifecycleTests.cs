@@ -324,6 +324,41 @@ public sealed class DeviceCommandLifecycleTests : IAsyncLifetime
         }
     }
 
+    [Fact]
+    public async Task MarkTimedOut_Uses_Approved_Ten_Second_Ack_Timeout_Boundary()
+    {
+        using var adminClient = await CreateAuthorizedClientAsync(AuthApiFactory.AdminUserName);
+        var deviceId = await RegisterActivateAndOnlineAsync(adminClient, "hw-life-ack-10", "مهلة ACK 10ث");
+        var commandId = await CreatePendingArmAsync(deviceId);
+
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var settings = await db.DeviceSettings.SingleAsync(s => s.DeviceId == deviceId);
+            Assert.Equal(ApprovedDeviceSettings.CommandTimeoutSeconds, settings.CommandTimeoutSeconds);
+            Assert.Equal(ApprovedDeviceSettings.DefaultCommandTtlSeconds, settings.CommandTtlSeconds);
+            Assert.True(settings.CommandTtlSeconds > settings.CommandTimeoutSeconds);
+
+            var command = await db.DeviceCommands.SingleAsync(c => c.Id == commandId);
+            // Stay safely inside the 10s ACK window (avoid wall-clock flakiness).
+            command.SentAt = DateTimeOffset.UtcNow.AddSeconds(-1);
+            await db.SaveChangesAsync();
+
+            var dispatch = scope.ServiceProvider.GetRequiredService<IOutboxDispatchService>();
+            Assert.Equal(0, await dispatch.MarkTimedOutCommandsAsync());
+
+            command = await db.DeviceCommands.SingleAsync(c => c.Id == commandId);
+            Assert.Equal(DbStatusCodes.CommandStatus.Pending, command.Status);
+
+            command.SentAt = DateTimeOffset.UtcNow.AddSeconds(-(ApprovedDeviceSettings.CommandTimeoutSeconds + 1));
+            await db.SaveChangesAsync();
+            Assert.True(await dispatch.MarkTimedOutCommandsAsync() >= 1);
+
+            command = await db.DeviceCommands.SingleAsync(c => c.Id == commandId);
+            Assert.Equal(DbStatusCodes.CommandStatus.TimedOut, command.Status);
+        }
+    }
+
     private async Task<Guid> CreatePendingArmAsync(Guid deviceId)
     {
         using var ownerClient = await CreateAuthorizedClientAsync(AuthApiFactory.OwnerUserName);

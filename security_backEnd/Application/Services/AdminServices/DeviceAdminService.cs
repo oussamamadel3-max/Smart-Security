@@ -4,11 +4,13 @@ using Application.Dtos.AdminDtos;
 using Application.Interfaces;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Options;
 using Domain.Constants;
 using Domain.Entities.Devices;
 using Domain.Entities.Operations;
 using Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Application.Services.AdminServices;
 
@@ -19,19 +21,22 @@ public sealed class DeviceAdminService : IDeviceAdminService
     private readonly IAuditLogService _audit;
     private readonly IDeviceCredentialHasher _credentialHasher;
     private readonly IDeviceBrokerAccessService _brokerAccess;
+    private readonly NfrTimingOptions _nfrTiming;
 
     public DeviceAdminService(
         IDeviceRepository devices,
         IUnitOfWork uow,
         IAuditLogService audit,
         IDeviceCredentialHasher credentialHasher,
-        IDeviceBrokerAccessService brokerAccess)
+        IDeviceBrokerAccessService brokerAccess,
+        IOptions<NfrTimingOptions> nfrTiming)
     {
         _devices = devices;
         _uow = uow;
         _audit = audit;
         _credentialHasher = credentialHasher;
         _brokerAccess = brokerAccess;
+        _nfrTiming = nfrTiming.Value;
     }
 
     public async Task<RegisteredDeviceResponseDto> RegisterAsync(
@@ -42,7 +47,7 @@ public sealed class DeviceAdminService : IDeviceAdminService
         var hardwareUid = NormalizeRequired(request.HardwareUid, 128, "معرف الجهاز غير صالح.", "INVALID_HARDWARE_UID");
         var displayName = NormalizeRequired(request.DisplayName, 150, "اسم الجهاز غير صالح.", "INVALID_DISPLAY_NAME");
         var alarmRuleJson = NormalizeAlarmRule(request.Settings.AlarmRule);
-        ValidateApprovedCapacity(request.Settings);
+        ValidateApprovedNfrSettings(request.Settings);
         var credentialParts = BuildCredentialParts(request.Credential);
 
         await using var tx = await _uow.BeginTransactionAsync(ct);
@@ -84,9 +89,9 @@ public sealed class DeviceAdminService : IDeviceAdminService
                 DeviceId = deviceId,
                 Version = ApprovedDeviceSettings.InitialSettingsVersion,
                 AlarmRule = alarmRuleJson,
-                TestDurationMs = ApprovedDeviceSettings.TestDurationMs,
-                HeartbeatTimeoutSeconds = ApprovedDeviceSettings.HeartbeatTimeoutSeconds,
-                CommandTimeoutSeconds = ApprovedDeviceSettings.CommandTimeoutSeconds,
+                TestDurationMs = NfrTimingValues.TestSirenDurationMs(_nfrTiming),
+                HeartbeatTimeoutSeconds = NfrTimingValues.HeartbeatTimeoutSeconds(_nfrTiming),
+                CommandTimeoutSeconds = NfrTimingValues.CommandTimeoutSeconds(_nfrTiming),
                 EventBufferCapacity = request.Settings.EventBufferCapacity,
                 CommandTtlSeconds = request.Settings.CommandTtlSeconds,
                 UpdatedAt = now,
@@ -365,20 +370,33 @@ public sealed class DeviceAdminService : IDeviceAdminService
         return new CredentialParts(DbStatusCodes.AuthType.SecretRef, null, null, value);
     }
 
-    private static void ValidateApprovedCapacity(RegisterDeviceSettingsDto settings)
+    private void ValidateApprovedNfrSettings(RegisterDeviceSettingsDto settings)
     {
         if (settings is null)
             throw new BadRequestException("إعدادات الجهاز المعتمدة مطلوبة.", "SETTINGS_REQUIRED");
+
+        var approvedCapacity = NfrTimingValues.EventBufferCapacity(_nfrTiming);
+        var approvedTtl = NfrTimingValues.CommandTtlSeconds(_nfrTiming);
 
         if (settings.EventBufferCapacity <= 0)
             throw new BadRequestException(
                 "سعة مخزن الأحداث يجب أن تكون موجبة ومعتمدة لهذا الجهاز.",
                 "INVALID_EVENT_BUFFER_CAPACITY");
 
+        if (settings.EventBufferCapacity != approvedCapacity)
+            throw new BadRequestException(
+                $"سعة مخزن الأحداث يجب أن تساوي القيمة المعتمدة لـ v1 ({approvedCapacity}).",
+                "UNAPPROVED_EVENT_BUFFER_CAPACITY");
+
         if (settings.CommandTtlSeconds <= 0)
             throw new BadRequestException(
                 "مدة صلاحية الأمر يجب أن تكون موجبة ومعتمدة لهذا الجهاز.",
                 "INVALID_COMMAND_TTL");
+
+        if (settings.CommandTtlSeconds != approvedTtl)
+            throw new BadRequestException(
+                $"مدة صلاحية الأمر يجب أن تساوي القيمة المعتمدة لـ v1 ({approvedTtl} ثانية) وليست مهلة ACK.",
+                "UNAPPROVED_COMMAND_TTL");
     }
 
     private static string NormalizeAlarmRule(JsonElement alarmRule)

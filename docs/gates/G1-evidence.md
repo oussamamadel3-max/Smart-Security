@@ -382,7 +382,7 @@ dotnet test API.IntegrationTests/API.IntegrationTests.csproj --no-build --filter
 ## معيار G1
 
 - **G1-01 BLOCKED.** وُضعت مسودات MQTT وOpenAPI وآلات الحالات. لا اتفاق ثلاثي، وتبقى تعارضات نهاية الحادثة و`SETTINGS_SYNC` واختيارية حقول ACK.
-- **G1-02 BLOCKED.** `D-03` / `D-05` / `NFR-008` تبقى `OPEN`. `HeartbeatTimeoutSeconds=3600` و`CommandTimeoutSeconds=10` قيم كود غير مقاسة كإنتاج.
+- **G1-02:** قيم `D-03`/`NFR-008` لـ v1 معتمدة منتجاً؛ قياس NVS/`D-05` مؤجّل. **لاحقة بوابة 2026-12-02:** المالك اعتمد G1 (`G1-OWNER-APPROVAL.md`) مع قبول متبقيات العتاد لـ G2 — انظر `G1-decision.md` = `G1 APPROVED`.
 - **G1-03 BLOCKED.** ACL نصي 7/7، ثم ACL فوق TLS نجح داخل `LiveMqttTlsReliabilityTests`. اتصال TLS بجذر الاختبار نجح، والجذر غير الموثوق وثقة نظام التشغيل رُفضا. الإنتاج يبقى `UseTls=false`. لا شهادة بيئة معتمدة. البند يبقى BLOCKED.
 - **G1-04 BLOCKED.** مخططات الأنواع المنفذة نجحت 29/29، لكن نهاية الحادثة بلا مخطط بسبب تعارض المرجع، و`SETTINGS_SYNC` بلا حقول معتمدة. الحقول الزائدة لا يرفضها الـ parser ولا المخطط.
 - **G1-05 BLOCKED.** المسار الحي يثبت `202` ثم `PENDING` ثم `EXECUTE_COMMAND` بـ QoS 1 وبلا retain. عامل Outbox أعاد النشر بعد عودة الوسيط ولم يجعل الأمر `EXECUTED`. الأمر المنتهي لم يُنشر. الإنتاج يبقى `NoOpMqttOutboundPublisher`. لا ESP32.

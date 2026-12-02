@@ -260,8 +260,8 @@ public sealed class DeviceArchiveHttpTests : IAsyncLifetime
             settings = new
             {
                 alarmRule = new { schemaVersion = 1 },
-                eventBufferCapacity = 8,
-                commandTtlSeconds = 20
+                eventBufferCapacity = ApprovedDeviceSettings.DefaultEventBufferCapacity,
+                commandTtlSeconds = ApprovedDeviceSettings.DefaultCommandTtlSeconds
             }
         });
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);

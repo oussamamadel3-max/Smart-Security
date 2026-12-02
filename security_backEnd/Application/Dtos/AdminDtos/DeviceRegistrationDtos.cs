@@ -44,12 +44,12 @@ public sealed class RegisterDeviceSettingsDto
     public JsonElement AlarmRule { get; set; }
 
     /// <summary>
-    /// Approved positive event buffer capacity for this device (D-03 production default still open).
+    /// Owner-approved v1 event buffer capacity (default 64; must match NfrTiming / ApprovedDeviceSettings).
     /// </summary>
     public int EventBufferCapacity { get; set; }
 
     /// <summary>
-    /// Approved positive command TTL seconds for this device (D-03 production default still open).
+    /// Owner-approved v1 command TTL seconds (default 120; ≠ ACK timeout of 10s).
     /// </summary>
     public int CommandTtlSeconds { get; set; }
 }

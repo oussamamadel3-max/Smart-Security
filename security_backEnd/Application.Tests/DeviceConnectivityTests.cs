@@ -42,4 +42,19 @@ public sealed class DeviceConnectivityTests
             MqttInboundDraft.ConnectionStatus.Online,
             DeviceConnectivity.ComputeStatus(lastSeen, 3600, now));
     }
+
+    [Fact]
+    public void Approved_V1_Heartbeat_Window_Is_Sixty_Minutes()
+    {
+        Assert.Equal(3600, ApprovedDeviceSettings.HeartbeatTimeoutSeconds);
+        var now = DateTimeOffset.Parse("2026-12-02T12:00:00Z");
+        Assert.True(DeviceConnectivity.IsOnline(
+            now.AddSeconds(-ApprovedDeviceSettings.HeartbeatTimeoutSeconds),
+            ApprovedDeviceSettings.HeartbeatTimeoutSeconds,
+            now));
+        Assert.False(DeviceConnectivity.IsOnline(
+            now.AddSeconds(-(ApprovedDeviceSettings.HeartbeatTimeoutSeconds + 1)),
+            ApprovedDeviceSettings.HeartbeatTimeoutSeconds,
+            now));
+    }
 }
